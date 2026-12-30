@@ -7,8 +7,8 @@ Survival Adventure RPG game with so many features even in future plans, you can 
 [Screenshots Here]
 
 # Credits
-lildavegoth - [SNS]() / [GitHub](https://github.com/lildavegoth/lildavegoth)
-Little Dreamyland Assets by Starmixu & utaskuas - [Itch](https://github.com/lildavegoth/Bunn-Adventure/edit/main/README.md)
-[Pillowfort](https://labs.google.com/pillowfort/) - AI Game Maker (Disabled Help Improve Pillowfort mode)
+- lildavegoth - [SNS]() / [GitHub](https://github.com/lildavegoth/lildavegoth)
+- Little Dreamyland Assets by Starmixu & utaskuas - [Itch](https://github.com/lildavegoth/Bunn-Adventure/edit/main/README.md)
+- [Pillowfort](https://labs.google.com/pillowfort/) - AI Game Maker (Disabled Help Improve Pillowfort mode)
 
 # THIS GAME IS FREE AND ALWAYS BE FREE!
