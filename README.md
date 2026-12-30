@@ -1,4 +1,4 @@
-# Bunn-Adventure
+# Bunn Adventure
 Your new adventure journey is starts here!
 
 # Gameplay
@@ -10,3 +10,5 @@ Survival Adventure RPG game with so many features even in future plans, you can 
 lildavegoth - [SNS]() / [GitHub](https://github.com/lildavegoth/lildavegoth)
 Little Dreamyland Assets by Starmixu & utaskuas - [Itch](https://github.com/lildavegoth/Bunn-Adventure/edit/main/README.md)
 [Pillowfort](https://labs.google.com/pillowfort/) - AI Game Maker (Disabled Help Improve Pillowfort mode)
+
+# THIS GAME IS FREE AND ALWAYS BE FREE!
