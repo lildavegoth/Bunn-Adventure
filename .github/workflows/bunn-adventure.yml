@@ -1,0 +1,23 @@
+name: bunn-adventure
+
+on:
+  push:
+    paths: ["**/*.zip"]
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: postleo/unzipp@v1
+        with:
+          pattern: "**/*.zip"
+          destination: "."
+          flatten: "true"
+          strip-components: "1"
+          delete-zip: "true"
+          commit: "true"
+          commit-message: "chore: unzip archive [skip ci]"
