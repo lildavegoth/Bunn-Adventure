@@ -6,9 +6,10 @@ Survival Adventure RPG game with so many features even in future plans, you can 
 
 ![Bunn Adventure - Home](https://github.com/lildavegoth/Bunn-Adventure/raw/refs/heads/main/Screenshots/Bunn%20Adventure%20-%20Home.webp)
 ![Bunn Adventure - Glitter Pond](https://github.com/lildavegoth/Bunn-Adventure/raw/refs/heads/main/Screenshots/Bunn%20Adventure%20-%20Glitter%20Pond.webp)
-![Bunn Adventure - Kai NPC](https://github.com/lildavegoth/Bunn-Adventure/raw/refs/heads/main/Screenshots/Bunn%20Adventure%20-%20Kai%20NPC.webp)
 ![Bunn Adventure - On a Boat](https://github.com/lildavegoth/Bunn-Adventure/raw/refs/heads/main/Screenshots/Bunn%20Adventure%20-%20On%20a%20Boat.webp)
-![Bunn Adventure - Index Book](https://github.com/lildavegoth/Bunn-Adventure/raw/refs/heads/main/Screenshots/Bunn%20Adventure%20-%20Index%20Book.webp)
+![Bunn Adventure - Kai NPC](https://github.com/lildavegoth/Bunn-Adventure/raw/refs/heads/main/Screenshots/Bunn%20Adventure%20-%20Kai%20NPC.webp)
+![Bunn Adventure - Index Book]
+(https://github.com/lildavegoth/Bunn-Adventure/raw/refs/heads/main/Screenshots/Bunn%20Adventure%20-%20Index%20Book.webp)
 
 
 # Credits
