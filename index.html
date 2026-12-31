@@ -1,0 +1,5071 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="pillowfort:mobile-ready" content="any">
+  <meta name="color-scheme" content="light only">
+  <meta name="supported-color-schemes" content="light">
+  <meta name="darkreader-lock">
+  <title>Bunn Adventure</title>
+  <link rel="preload" as="image" href="assets/sprites/book_ui_spread.png">
+  <link rel="preload" as="image" href="assets/sprites/book_ui_panel.png">
+  <link rel="preload" as="image" href="assets/sprites/book_ui_slot.png">
+  <link rel="preload" as="image" href="assets/sprites/book_ui_scallop_box.png">
+  <link rel="preload" as="image" href="assets/sprites/book_ui_scallop_btn.png">
+  <link rel="preload" as="image" href="assets/sprites/ui_hand_cursor.png">
+  <script src="https://www.gstatic.com/pillowfort/touch-gamepad/v1.js" crossorigin="anonymous"></script>
+  <style>
+    @font-face {
+      font-family: 'Silkscreen';
+      src: url('assets/fonts/Silkscreen-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Silkscreen';
+      src: url('assets/fonts/Silkscreen-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: light only;
+      forced-color-adjust: none;
+      --bg-dark: #141815;
+      --panel-bg: #f5cfa3;
+      --panel-inner: #ecc093;
+      --panel-border: #7d4822;
+      --panel-highlight: #fde4c2;
+      --text-main: #4a2610;
+      --text-muted: #7a451c;
+      --accent-gold: #8c4814;
+      --accent-green: #3d7d44;
+      --accent-blue: #2567a8;
+      --accent-red: #b84232;
+      --accent-heat: #d45a1a;
+
+      /* Rounded-Pixelated 9-Slice SVG Frames (crisp 2px pixel-stepped corners, zero anti-aliasing) */
+      --px-panel-parchment: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h6v1h1v1h1v6H9v1H8v1H2V9H1V8H0V2h1V1h1V0z' fill='%237d4822'/%3E%3Cpath d='M3 1h4v1h1v1h1v4H8v1H7v1H3V8H2V7H1V3h1V2h1V1z' fill='%23fde4c2'/%3E%3Cpath d='M3 2h4v1h1v4H7v1H3V7H2V3h1V2z' fill='%23f5cfa3'/%3E%3C/svg%3E");
+      --px-panel-hotbar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h6v1h1v1h1v6H9v1H8v1H2V9H1V8H0V2h1V1h1V0z' fill='%237d4822'/%3E%3Cpath d='M3 1h4v1h1v1h1v4H8v1H7v1H3V8H2V7H1V3h1V2h1V1z' fill='%23f9dcb9'/%3E%3Cpath d='M3 2h4v1h1v4H7v1H3V7H2V3h1V2z' fill='%23ecc093'/%3E%3C/svg%3E");
+      --px-panel-sub: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h6v1h1v1h1v6H9v1H8v1H2V9H1V8H0V2h1V1h1V0z' fill='%23a86e3e'/%3E%3Cpath d='M3 1h4v1h1v1h1v4H8v1H7v1H3V8H2V7H1V3h1V2h1V1z' fill='%23f9dcb9'/%3E%3Cpath d='M3 2h4v1h1v4H7v1H3V7H2V3h1V2z' fill='%23ecc093'/%3E%3C/svg%3E");
+      --px-card-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h6v1h1v1h1v6H9v1H8v1H2V9H1V8H0V2h1V1h1V0z' fill='%23a86e3e'/%3E%3Cpath d='M3 1h4v1h1v1h1v4H8v1H7v1H3V8H2V7H1V3h1V2h1V1z' fill='%23ffefd9'/%3E%3Cpath d='M3 2h4v1h1v4H7v1H3V7H2V3h1V2z' fill='%23f9dcb9'/%3E%3C/svg%3E");
+      --px-card-done: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h6v1h1v1h1v6H9v1H8v1H2V9H1V8H0V2h1V1h1V0z' fill='%233d7d44'/%3E%3Cpath d='M3 1h4v1h1v1h1v4H8v1H7v1H3V8H2V7H1V3h1V2h1V1z' fill='%23f7fce8'/%3E%3Cpath d='M3 2h4v1h1v4H7v1H3V7H2V3h1V2z' fill='%23eef5d8'/%3E%3C/svg%3E");
+      --px-card-dev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h6v1h1v1h1v6H9v1H8v1H2V9H1V8H0V2h1V1h1V0z' fill='%237d4c8c'/%3E%3Cpath d='M2 1h6v1h1v6H8v1H2V8H1V2h1V1z' fill='%23eed0b8'/%3E%3C/svg%3E");
+      --px-btn-default: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h6v1h1v1h1v6H9v1H8v1H2V9H1V8H0V2h1V1h1V0z' fill='%234a2610'/%3E%3Cpath d='M2 1h6v1h1v6H8v1H2V8H1V2h1V1z' fill='%23b87439'/%3E%3Cpath d='M2 1h6v1H2V1z' fill='%23e0a563'/%3E%3Cpath d='M2 8h6v1H2V8z' fill='%237a461c'/%3E%3C/svg%3E");
+      --px-btn-primary: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h6v1h1v1h1v6H9v1H8v1H2V9H1V8H0V2h1V1h1V0z' fill='%234a2610'/%3E%3Cpath d='M2 1h6v1h1v6H8v1H2V8H1V2h1V1z' fill='%23c97a26'/%3E%3Cpath d='M2 1h6v1H2V1z' fill='%23f7c36a'/%3E%3Cpath d='M2 8h6v1H2V8z' fill='%237a4511'/%3E%3C/svg%3E");
+      --px-btn-green: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h6v1h1v1h1v6H9v1H8v1H2V9H1V8H0V2h1V1h1V0z' fill='%23264d24'/%3E%3Cpath d='M2 1h6v1h1v6H8v1H2V8H1V2h1V1z' fill='%23468c44'/%3E%3Cpath d='M2 1h6v1H2V1z' fill='%2382cf74'/%3E%3Cpath d='M2 8h6v1H2V8z' fill='%232b5c2a'/%3E%3C/svg%3E");
+      --px-btn-red: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h6v1h1v1h1v6H9v1H8v1H2V9H1V8H0V2h1V1h1V0z' fill='%234a2610'/%3E%3Cpath d='M2 1h6v1h1v6H8v1H2V8H1V2h1V1z' fill='%23b84232'/%3E%3Cpath d='M2 1h6v1H2V1z' fill='%23e67c6a'/%3E%3Cpath d='M2 8h6v1H2V8z' fill='%237a2319'/%3E%3C/svg%3E");
+      --px-btn-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h6v1h1v1h1v6H9v1H8v1H2V9H1V8H0V2h1V1h1V0z' fill='%234a2610'/%3E%3Cpath d='M2 1h6v1h1v6H8v1H2V8H1V2h1V1z' fill='%239e7753'/%3E%3Cpath d='M2 1h6v1H2V1z' fill='%23c79f79'/%3E%3Cpath d='M2 8h6v1H2V8z' fill='%236e4e32'/%3E%3C/svg%3E");
+      --px-pill-parchment: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h6v1h1v6H7v1H1V7H0V1h1V0z' fill='%237d4822'/%3E%3Cpath d='M1 1h6v6H1V1z' fill='%23f5cfa3'/%3E%3C/svg%3E");
+      --px-pill-input: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h6v1h1v6H7v1H1V7H0V1h1V0z' fill='%237d4822'/%3E%3Cpath d='M1 1h6v6H1V1z' fill='%23fff3de'/%3E%3C/svg%3E");
+      --px-banner-heat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h6v1h1v6H7v1H1V7H0V1h1V0z' fill='%234a2610'/%3E%3Cpath d='M1 1h6v6H1V1z' fill='%23d95b26'/%3E%3Cpath d='M1 1h6v1H1V1z' fill='%23ffab66'/%3E%3C/svg%3E");
+      --px-banner-spirit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h6v1h1v6H7v1H1V7H0V1h1V0z' fill='%238fa8ff'/%3E%3Cpath d='M1 1h6v6H1V1z' fill='%2333326b'/%3E%3C/svg%3E");
+      --px-banner-fall: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h6v1h1v6H7v1H1V7H0V1h1V0z' fill='%234a2610'/%3E%3Cpath d='M1 1h6v6H1V1z' fill='%23c46824'/%3E%3Cpath d='M1 1h6v1H1V1z' fill='%23ffbe66'/%3E%3C/svg%3E");
+      --px-clip-2: polygon(
+        2px 0, calc(100% - 2px) 0,
+        calc(100% - 2px) 2px, 100% 2px,
+        100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px),
+        calc(100% - 2px) 100%, 2px 100%,
+        2px calc(100% - 2px), 0 calc(100% - 2px),
+        0 2px, 2px 2px
+      );
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      forced-color-adjust: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-dark);
+      font-family: 'Silkscreen', monospace;
+      color: var(--text-main);
+      color-scheme: light only;
+      forced-color-adjust: none;
+    }
+
+    img, canvas, svg {
+      color-scheme: light only;
+      forced-color-adjust: none;
+    }
+
+    #game-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+    }
+
+    #game-container canvas {
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      touch-action: none;
+    }
+
+    /* Non-dismissible Landscape Prompt Overlay */
+    #overlay-landscape {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(16, 12, 8, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      pointer-events: auto;
+    }
+
+    #overlay-landscape.visible {
+      display: flex;
+    }
+
+    .landscape-card {
+      width: min(360px, 92vw);
+      padding: 20px 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .rotate-device-icon {
+      width: 58px;
+      height: 58px;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      image-rendering: pixelated;
+    }
+
+    .rotate-device-icon svg {
+      width: 52px;
+      height: 52px;
+      display: block;
+      image-rendering: pixelated;
+      transform-origin: center center;
+      animation: rotatePhonePrompt 2.4s ease-in-out infinite;
+    }
+
+    @keyframes rotatePhonePrompt {
+      0%, 18% { transform: rotate(0deg); }
+      45%, 72% { transform: rotate(-90deg); }
+      92%, 100% { transform: rotate(0deg); }
+    }
+
+    /* HUD Layer (GPU-composited to prevent border-image/filter blinking over WebGL canvas) */
+    #ui-root {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      transform: translate3d(0, 0, 0);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    #hud-bottom-bar {
+      transform: translate3d(0, 0, 0);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    /* Unified Parchment Rounded-Pixelated Panel (Crisp 16-bit wood & parchment frame) */
+    .pixel-panel {
+      background: transparent;
+      border-style: solid;
+      border-width: 6px;
+      border-image: var(--px-panel-parchment) 3 fill / 6px / 0 stretch;
+      box-shadow: none;
+      filter: drop-shadow(0 4px 0 rgba(20, 12, 6, 0.55));
+      border-radius: 0;
+      color: #4a2610;
+      image-rendering: pixelated;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    /* Unified Red Rounded-Pixelated Close Button */
+    .pixel-close-btn {
+      position: absolute;
+      top: -11px;
+      right: -11px;
+      width: 30px;
+      height: 30px;
+      background: transparent;
+      border-style: solid;
+      border-width: 6px;
+      border-image: var(--px-btn-red) 3 fill / 6px / 0 stretch;
+      box-shadow: none;
+      filter: drop-shadow(0 3px 0 rgba(20, 12, 6, 0.6));
+      border-radius: 0;
+      color: #fff6e0;
+      font-family: 'Silkscreen', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      margin: 0;
+      z-index: 15;
+      image-rendering: pixelated;
+    }
+
+    .pixel-close-btn:hover {
+      filter: brightness(1.12) drop-shadow(0 3px 0 rgba(20, 12, 6, 0.6));
+    }
+
+    .pixel-close-btn:active {
+      transform: translateY(1px);
+    }
+
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .hud-left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      pointer-events: none;
+    }
+
+    .stats-card {
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 172px;
+      max-width: 218px;
+      pointer-events: auto;
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      line-height: 1;
+    }
+
+    .stat-label {
+      width: 32px;
+      color: #5c3317;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .stat-bar {
+      flex: 1;
+      height: 10px;
+      background: #5c371d;
+      border: 2px solid #4a2610;
+      box-shadow: inset 0 2px 0 #3d2210;
+      border-radius: 0;
+      clip-path: var(--px-clip-2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-fill {
+      height: 100%;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 0 rgba(0, 0, 0, 0.2);
+      transition: width 0.12s steps(10);
+    }
+
+    .stat-val {
+      width: 26px;
+      text-align: right;
+      font-size: 9px;
+      font-weight: 700;
+      color: #4a2610;
+    }
+
+    .region-pill {
+      padding: 3px 7px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #4a2610;
+      background: transparent;
+      border-style: solid;
+      border-width: 4px;
+      border-image: var(--px-pill-parchment) 2 fill / 4px / 0 stretch;
+      box-shadow: none;
+      filter: drop-shadow(0 3px 0 rgba(20, 12, 6, 0.45));
+      border-radius: 0;
+      image-rendering: pixelated;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+    }
+
+    .badge-chip {
+      padding: 2px 6px;
+      font-size: 8px;
+      border-radius: 0;
+      clip-path: var(--px-clip-2);
+      font-weight: 700;
+      display: none;
+    }
+
+    .badge-chip.active {
+      display: inline-block;
+    }
+
+    .badge-torch {
+      background: #b84e14;
+      border: 1px solid #4a2610;
+      color: #fff6d9;
+    }
+
+    .badge-dev {
+      background: #662e8a;
+      border: 1px solid #4a2610;
+      color: #f3e0ff;
+    }
+
+    .hud-center-banners {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Current Weather Display: text-only directly below Grid Number & Name, zero background/box */
+    .hud-weather-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      pointer-events: none;
+      max-width: 240px;
+    }
+
+    .weather-status-text {
+      display: none;
+      background: none;
+      border: none;
+      border-image: none;
+      box-shadow: none;
+      filter: none;
+      padding: 0 2px;
+      margin: 0;
+      font-family: 'Silkscreen', monospace;
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1.35;
+      text-align: left;
+      letter-spacing: 0.2px;
+      -webkit-font-smoothing: none;
+      -moz-osx-font-smoothing: grayscale;
+      font-smooth: never;
+      text-rendering: optimizeSpeed;
+      text-shadow:
+        -1px -1px 0 #241409,
+         1px -1px 0 #241409,
+        -1px  1px 0 #241409,
+         1px  1px 0 #241409,
+         0px  2px 0 rgba(20, 12, 6, 0.78);
+    }
+
+    .weather-status-text.active {
+      display: block;
+    }
+
+    .weather-heatwave {
+      color: #ffbe66;
+    }
+
+    .weather-fall-winds {
+      color: #ffd48a;
+    }
+
+    .weather-night {
+      color: #c7d8ff;
+    }
+
+    /* Crisp Pixel-Aligned NPC Dialog Bubble (DOM overlay for razor-sharp Silkscreen glyphs) */
+    #npc-dialog-bubble {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 18;
+      display: none;
+      pointer-events: none;
+      max-width: min(300px, 72vw);
+      padding: 8px 12px;
+      background: #fff6e0;
+      border: 3px solid #4a2610;
+      box-shadow:
+        inset 0 -3px 0 #f2d9b3,
+        0 4px 0 rgba(20, 12, 6, 0.45);
+      border-radius: 0;
+      color: #381a08;
+      font-family: 'Silkscreen', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.45;
+      text-align: center;
+      letter-spacing: 0;
+      -webkit-font-smoothing: none;
+      -moz-osx-font-smoothing: grayscale;
+      font-smooth: never;
+      text-rendering: optimizeSpeed;
+      image-rendering: pixelated;
+      will-change: transform;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    #npc-dialog-bubble.visible {
+      display: block;
+    }
+
+    #npc-dialog-tail {
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      width: 14px;
+      height: 10px;
+      margin-left: -7px;
+      display: block;
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+
+    /* Crisp, Small, Non-Blurry In-World NPC Nameplates (Robu, Kai) */
+    #npc-nameplates-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 16;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .npc-nameplate {
+      position: fixed;
+      left: 0;
+      top: 0;
+      display: none;
+      pointer-events: none;
+      padding: 2px 5px;
+      background: rgba(34, 18, 8, 0.78);
+      border: 1px solid #d4a259;
+      box-shadow: 0 2px 0 rgba(16, 8, 4, 0.55);
+      color: #fff6e0;
+      font-family: 'Silkscreen', monospace;
+      font-size: 9px;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      text-shadow: 1px 1px 0 #1f1006;
+      -webkit-font-smoothing: none;
+      -moz-osx-font-smoothing: grayscale;
+      font-smooth: never;
+      text-rendering: optimizeSpeed;
+      image-rendering: pixelated;
+      backface-visibility: hidden;
+    }
+
+    .npc-nameplate.visible {
+      display: block;
+    }
+
+    /* Crisp Pixel-Aligned In-World Signpost Bubble (same Silkscreen font as Dialog Bubble, regular weight 400 — crisp & not blurry) */
+    #sign-bubble {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 17;
+      display: none;
+      pointer-events: none;
+      max-width: min(260px, 68vw);
+      padding: 6px 10px;
+      background: #2b1a10;
+      border: 3px solid #d4a259;
+      box-shadow:
+        inset 0 -2px 0 #1c1009,
+        0 4px 0 rgba(16, 10, 6, 0.52);
+      border-radius: 0;
+      color: #fff6e0;
+      font-family: 'Silkscreen', monospace;
+      font-size: 11px;
+      font-weight: 400;
+      line-height: 1.45;
+      text-align: center;
+      letter-spacing: 0;
+      -webkit-font-smoothing: none;
+      -moz-osx-font-smoothing: grayscale;
+      font-smooth: never;
+      text-rendering: optimizeSpeed;
+      image-rendering: pixelated;
+      transform: translate3d(0, 0, 0);
+      backface-visibility: hidden;
+    }
+
+    #sign-bubble.visible {
+      display: block;
+    }
+
+    /* Distinct compact directional layout for Arrow Signposts */
+    #sign-bubble.arrow-sign-mode {
+      max-width: min(230px, 62vw);
+      padding: 6px 9px;
+      background: #f5d8a8;
+      border: 3px solid #5c3317;
+      box-shadow:
+        inset 0 2px 0 #ffefd1,
+        inset 0 -3px 0 #d9ae73,
+        0 4px 0 rgba(20, 12, 6, 0.48);
+      color: #381a08;
+      text-align: left;
+    }
+
+    .arrow-sign-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .arrow-sign-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      font-weight: 400;
+      line-height: 1.3;
+      color: #381a08;
+      word-break: break-word;
+    }
+
+    .arrow-sign-dir {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      background: #7d4822;
+      color: #fff6e0;
+      font-size: 10px;
+      line-height: 1;
+      border: 1px solid #381a08;
+    }
+
+    #sign-bubble-tail {
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      width: 14px;
+      height: 10px;
+      margin-left: -7px;
+      display: block;
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+
+    /* Main Menu Top-Right Transparent Logo (icon only, clickable GitHub link) */
+    #menu-corner-logo {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      right: max(18px, env(safe-area-inset-right));
+      z-index: 44;
+      height: clamp(44px, 9.5dvh, 72px);
+      width: auto;
+      background: transparent;
+      border: none;
+      padding: 0;
+      pointer-events: auto;
+      cursor: pointer;
+      filter: drop-shadow(0 3px 0 rgba(20, 12, 6, 0.55));
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+
+    #menu-corner-logo:hover {
+      transform: scale(1.06);
+      filter: brightness(1.1) drop-shadow(0 4px 0 rgba(20, 12, 6, 0.65));
+    }
+
+    #menu-corner-logo:active {
+      transform: scale(0.98) translateY(1px);
+    }
+
+    .arrow-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .arrow-input-badge {
+      width: 68px;
+      flex-shrink: 0;
+      font-size: 10px;
+      font-weight: 700;
+      color: #4a2610;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    @media (max-height: 450px) {
+      #npc-dialog-bubble {
+        font-size: 10px;
+        padding: 6px 10px;
+        max-width: min(260px, 68vw);
+      }
+      #sign-bubble {
+        font-size: 9px;
+        padding: 5px 8px;
+        max-width: min(220px, 64vw);
+      }
+      .arrow-sign-row {
+        font-size: 9px;
+      }
+      .weather-status-text {
+        font-size: 8px;
+      }
+    }
+
+    /* Top-of-screen general notification toasts intentionally removed; dedicated Developer Settings toast below */
+    .dev-toast {
+      position: fixed;
+      top: max(18px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translate(-50%, -12px);
+      z-index: 120;
+      padding: 8px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #4a2610;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .dev-toast.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    #settings-modal-title {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      cursor: default;
+    }
+
+    .hud-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      pointer-events: auto;
+    }
+
+    .hud-right-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .book-red-dot {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 10px;
+      height: 10px;
+      background: #e82e2e;
+      border: 2px solid #4a2610;
+      border-radius: 0;
+      clip-path: var(--px-clip-2);
+      display: none;
+      pointer-events: none;
+    }
+
+    .book-red-dot.active {
+      display: block;
+    }
+
+    #collections-book-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 82;
+      display: none;
+      pointer-events: auto;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .day-card {
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      font-size: 10px;
+    }
+
+    .day-card.dev-time-clickable {
+      cursor: pointer;
+    }
+
+    .day-card.dev-time-clickable:hover {
+      filter: brightness(1.06) drop-shadow(0 4px 0 rgba(20, 12, 6, 0.55));
+    }
+
+    .day-card.dev-time-clickable:active {
+      transform: translateY(1px);
+    }
+
+    .day-title-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .time-speed-badge {
+      display: none;
+      padding: 1px 4px;
+      font-size: 8px;
+      font-weight: 700;
+      line-height: 1.1;
+      background: #662e8a;
+      border: 1px solid #4a2610;
+      color: #ffe98a;
+      clip-path: var(--px-clip-2);
+    }
+
+    .time-speed-badge.active {
+      display: inline-block;
+    }
+
+    .day-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #4a2610;
+    }
+
+    .day-phase {
+      font-size: 9px;
+      color: #7a451c;
+      font-weight: 700;
+    }
+
+    .hud-coins-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #8c4814;
+    }
+
+    .hud-coins-row img {
+      width: 12px;
+      height: 12px;
+      image-rendering: pixelated;
+    }
+
+    /* Standard Parchment-Theme Rounded-Pixelated Buttons */
+    .px-btn {
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fffbe8;
+      background: transparent;
+      border-style: solid;
+      border-width: 6px;
+      border-image: var(--px-btn-default) 3 fill / 6px / 0 stretch;
+      box-shadow: none;
+      filter: drop-shadow(0 3px 0 rgba(20, 12, 6, 0.55));
+      padding: 3px 10px;
+      cursor: pointer;
+      min-height: 34px;
+      pointer-events: auto;
+      border-radius: 0;
+      image-rendering: pixelated;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-shadow: 0 1px 0 #4a2610;
+    }
+
+    .px-btn:hover { filter: brightness(1.09) drop-shadow(0 3px 0 rgba(20, 12, 6, 0.55)); }
+    .px-btn:active { transform: translateY(1px); }
+
+    .px-btn svg {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+      image-rendering: pixelated;
+    }
+
+    .px-btn.primary {
+      border-image: var(--px-btn-primary) 3 fill / 6px / 0 stretch;
+      color: #fffbe8;
+      font-size: 12px;
+      padding: 6px 14px;
+      min-height: 42px;
+    }
+
+    .px-btn.continue-btn {
+      border-image: var(--px-btn-green) 3 fill / 6px / 0 stretch;
+      color: #f4ffef;
+      font-size: 12px;
+      padding: 6px 14px;
+      min-height: 42px;
+    }
+
+    .px-btn.danger {
+      border-image: var(--px-btn-red) 3 fill / 6px / 0 stretch;
+      color: #fff6e0;
+    }
+
+    .px-btn.toggle-on {
+      border-image: var(--px-btn-green) 3 fill / 6px / 0 stretch;
+      filter: drop-shadow(0 2px 0 rgba(20, 12, 6, 0.45));
+      color: #f4ffef;
+    }
+    .px-btn.toggle-off {
+      border-image: var(--px-btn-off) 3 fill / 6px / 0 stretch;
+      filter: drop-shadow(0 2px 0 rgba(20, 12, 6, 0.45));
+      color: #f7e9d3;
+    }
+
+    /* RPG Action Buttons — Transparent outside the pixelated scalloped paper frame! */
+    .rpg-action-cluster {
+      position: fixed;
+      right: max(12px, env(safe-area-inset-right));
+      bottom: max(74px, calc(env(safe-area-inset-bottom) + 70px));
+      z-index: 25;
+      display: grid;
+      grid-template-columns: repeat(2, 54px);
+      gap: 7px;
+      pointer-events: auto;
+    }
+
+    .rpg-btn {
+      width: 54px;
+      height: 54px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 2px;
+      cursor: pointer;
+      touch-action: none;
+      border-style: solid;
+      border-width: 7px;
+      border-image: url('assets/sprites/book_ui_scallop_btn.png') 8 fill / 7px / 0 round;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      filter: drop-shadow(0 3px 0 rgba(20, 12, 6, 0.65));
+      image-rendering: pixelated;
+      color: #4a2610;
+      font-family: 'Silkscreen', monospace;
+      transition: transform 0.06s ease, filter 0.08s ease;
+    }
+
+    .rpg-btn:hover {
+      filter: brightness(1.06) drop-shadow(0 3px 0 rgba(20, 12, 6, 0.65));
+    }
+
+    .rpg-btn:active,
+    .rpg-btn.rpg-pressed {
+      transform: translateY(2px) scale(0.96);
+    }
+
+    .rpg-btn.rpg-disabled {
+      opacity: 0.45;
+      filter: grayscale(0.85) drop-shadow(0 2px 0 rgba(20, 12, 6, 0.4));
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .rpg-btn.rpg-primary {
+      grid-column: span 2;
+      width: 115px;
+      height: 48px;
+      flex-direction: row;
+      gap: 6px;
+    }
+
+    .rpg-btn.rpg-strike-mode {
+      color: #b8321a;
+      animation: strikeBtnPulse 0.45s steps(2) infinite;
+    }
+
+    @keyframes strikeBtnPulse {
+      0% { filter: brightness(1.05) drop-shadow(0 3px 0 rgba(20, 12, 6, 0.65)); }
+      100% { filter: brightness(1.22) drop-shadow(0 3px 0 rgba(184, 50, 26, 0.85)); }
+    }
+
+    .rpg-btn.rpg-use-mode {
+      color: #1f5c28;
+    }
+
+    .rpg-btn.rpg-lamp {
+      color: #2b2a66;
+    }
+
+    .rpg-btn.rpg-rotate {
+      position: absolute;
+      right: calc(100% + 7px);
+      top: 61px;
+      color: #6b3c14;
+    }
+
+    .rpg-btn.rpg-rotate .rpg-rotate-svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+      image-rendering: pixelated;
+      transition: transform 0.12s steps(2);
+    }
+
+    .rpg-btn.rpg-rotate.fence-vertical .rpg-rotate-svg {
+      transform: rotate(90deg);
+    }
+
+    .rpg-btn.rpg-bag {
+      color: #3a4f1f;
+    }
+
+    /* Inline Backup Status inside Settings */
+    .backup-status-msg {
+      display: none;
+      width: 100%;
+      text-align: center;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 4px 6px;
+      margin-top: 2px;
+      color: #245728;
+      background: #e6f5d5;
+      border: 2px solid #3d7d44;
+    }
+    .backup-status-msg.error {
+      color: #7a1d14;
+      background: #fbe1dc;
+      border-color: #b84232;
+    }
+    .backup-status-msg.visible {
+      display: block;
+    }
+
+    /* 3-Second Cozy Pixelated Sleeping Transition Screen */
+    #overlay-sleeping {
+      z-index: 155;
+      background: rgba(10, 12, 24, 0.92);
+    }
+
+    .sleep-scene {
+      position: relative;
+      width: 128px;
+      height: 88px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      image-rendering: pixelated;
+    }
+
+    .sleep-char-wrap {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sleep-char-img {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      transform: rotate(-90deg) translateX(-4px);
+      filter: drop-shadow(0 3px 0 rgba(8, 10, 22, 0.75));
+      animation: sleepBreath 1.4s steps(2) infinite;
+    }
+
+    @keyframes sleepBreath {
+      0% { transform: rotate(-90deg) translateX(-4px) scale(1); }
+      100% { transform: rotate(-90deg) translateX(-5px) scale(1.03, 0.98); }
+    }
+
+    .sleep-zzz {
+      position: absolute;
+      font-family: 'Silkscreen', monospace;
+      font-weight: 700;
+      color: #dbe8ff;
+      text-shadow:
+        -1px -1px 0 #1f2a4d,
+         1px -1px 0 #1f2a4d,
+        -1px  1px 0 #1f2a4d,
+         1px  1px 0 #1f2a4d,
+         0px  2px 0 #0c1024;
+      pointer-events: none;
+      opacity: 0;
+      animation: sleepZzzFloat 2.1s steps(7) infinite;
+    }
+
+    .sleep-zzz.z1 { font-size: 11px; right: 24px; bottom: 38px; animation-delay: 0s; }
+    .sleep-zzz.z2 { font-size: 14px; right: 14px; bottom: 48px; animation-delay: 0.7s; }
+    .sleep-zzz.z3 { font-size: 18px; right: 4px;  bottom: 58px; animation-delay: 1.4s; }
+
+    @keyframes sleepZzzFloat {
+      0%   { opacity: 0; transform: translate(0px, 4px); }
+      20%  { opacity: 1; transform: translate(3px, -2px); }
+      75%  { opacity: 1; transform: translate(8px, -16px); }
+      100% { opacity: 0; transform: translate(12px, -24px); }
+    }
+
+    /* Pixelated Virtual Analog Stick (Bottom-Left, comfortably inward for thumb reach) */
+    .pixel-analog {
+      position: fixed;
+      left: max(calc(env(safe-area-inset-left) + 84px), min(11.5vw, 136px));
+      bottom: max(92px, calc(env(safe-area-inset-bottom) + 88px));
+      z-index: 25;
+      width: 108px;
+      height: 108px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+      touch-action: none;
+      image-rendering: pixelated;
+    }
+
+    .pixel-analog-base {
+      position: relative;
+      width: 104px;
+      height: 104px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 4px 0 rgba(20, 12, 6, 0.55));
+    }
+
+    .pixel-analog-base svg {
+      width: 104px;
+      height: 104px;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .pixel-analog-knob {
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      filter: drop-shadow(0 3px 0 rgba(20, 12, 6, 0.6));
+      transition: transform 0.04s linear;
+    }
+
+    .pixel-analog-knob svg {
+      width: 42px;
+      height: 42px;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    /* Settings > Adjust Controls Overlay (Left-Half Analog Repositioning) */
+    #overlay-adjust-controls {
+      position: fixed;
+      inset: 0;
+      z-index: 92;
+      display: none;
+      background: rgba(14, 10, 6, 0.58);
+      pointer-events: auto;
+      touch-action: none;
+    }
+
+    #overlay-adjust-controls.visible {
+      display: block;
+    }
+
+    .adjust-left-zone {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 50vw;
+      height: 100dvh;
+      background: rgba(245, 207, 163, 0.09);
+      border-right: 3px dashed #fde4c2;
+      box-shadow: inset -4px 0 0 rgba(74, 38, 16, 0.35);
+      pointer-events: none;
+    }
+
+    .adjust-zone-tag {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      left: 25vw;
+      transform: translateX(-50%);
+      padding: 3px 9px;
+      background: transparent;
+      border-style: solid;
+      border-width: 4px;
+      border-image: var(--px-pill-parchment) 2 fill / 4px / 0 stretch;
+      box-shadow: none;
+      filter: drop-shadow(0 3px 0 rgba(20, 12, 6, 0.5));
+      border-radius: 0;
+      image-rendering: pixelated;
+      color: #4a2610;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .adjust-analog-handle {
+      position: fixed;
+      width: 108px;
+      height: 108px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+      z-index: 95;
+      border-radius: 0;
+      outline: 3px dashed #ffe478;
+      outline-offset: 4px;
+      box-shadow: 0 0 0 2px rgba(36, 24, 18, 0.75);
+      user-select: none;
+    }
+
+    .adjust-analog-handle.dragging {
+      cursor: grabbing;
+      outline-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(36, 24, 18, 0.9);
+    }
+
+    .adjust-drag-badge {
+      position: absolute;
+      bottom: -24px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 2px 7px;
+      background: #c97a26;
+      border: 2px solid #4a2610;
+      border-radius: 0;
+      clip-path: var(--px-clip-2);
+      color: #fffbe8;
+      font-size: 8px;
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 0 rgba(20, 12, 6, 0.55));
+    }
+
+    .adjust-controls-card {
+      position: fixed;
+      left: 75vw;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(310px, 44vw);
+      padding: 14px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      text-align: center;
+      z-index: 96;
+    }
+
+    .adjust-controls-hint {
+      font-size: 9px;
+      line-height: 1.4;
+      color: #5c3317;
+      font-weight: 700;
+    }
+
+    .adjust-controls-status {
+      font-size: 9px;
+      font-weight: 700;
+      color: #8c4814;
+      background: transparent;
+      border-style: solid;
+      border-width: 6px;
+      border-image: var(--px-panel-sub) 3 fill / 6px / 0 stretch;
+      border-radius: 0;
+      padding: 2px 6px;
+      width: 100%;
+      image-rendering: pixelated;
+    }
+
+    .adjust-controls-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .adjust-controls-actions .px-btn {
+      width: 100%;
+    }
+
+    /* Main Menu Bottom-Right Tips Toast (Parchment Theme) */
+    .menu-tip-toast {
+      position: fixed;
+      right: max(16px, env(safe-area-inset-right));
+      bottom: max(16px, env(safe-area-inset-bottom));
+      z-index: 45;
+      max-width: min(310px, 46vw);
+      padding: 7px 9px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .menu-tip-content {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .menu-tip-badge {
+      background: #c97a26;
+      border: 2px solid #4a2610;
+      color: #fffbe8;
+      font-size: 8px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 0;
+      clip-path: var(--px-clip-2);
+      flex-shrink: 0;
+      line-height: 1.1;
+    }
+
+    .menu-tip-text {
+      font-size: 9px;
+      line-height: 1.35;
+      color: #4a2610;
+      font-weight: 700;
+    }
+
+    .menu-tip-close {
+      font-family: 'Silkscreen', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+      background: transparent;
+      color: #fff6e0;
+      border-style: solid;
+      border-width: 6px;
+      border-image: var(--px-btn-red) 3 fill / 6px / 0 stretch;
+      box-shadow: none;
+      border-radius: 0;
+      image-rendering: pixelated;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .menu-tip-close:hover {
+      filter: brightness(1.12);
+    }
+
+    .credits-card-item {
+      width: 100%;
+      background: transparent;
+      border-style: solid;
+      border-width: 6px;
+      border-image: var(--px-panel-sub) 3 fill / 6px / 0 stretch;
+      border-radius: 0;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: left;
+      color: #4a2610;
+      image-rendering: pixelated;
+    }
+
+    .credits-link {
+      color: #2567a8;
+      font-size: 9px;
+      word-break: break-all;
+      text-decoration: underline;
+    }
+
+    .credits-link:hover {
+      color: #8c4814;
+    }
+
+    .rpg-btn-icon {
+      width: 24px;
+      height: 24px;
+      image-rendering: pixelated;
+      object-fit: contain;
+      filter: drop-shadow(0 1px 0 rgba(59, 33, 16, 0.45));
+    }
+
+    .rpg-btn-label {
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-shadow: 0 1px 0 rgba(255, 246, 224, 0.8);
+      line-height: 1;
+    }
+
+    .rpg-btn.rpg-primary .rpg-btn-label {
+      font-size: 10px;
+    }
+
+    .rpg-mini-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 0;
+      border-style: solid;
+      border-width: 6px;
+      border-image: var(--px-panel-parchment) 3 fill / 6px / 0 stretch;
+      background: transparent;
+      box-shadow: none;
+      filter: drop-shadow(0 3px 0 rgba(20, 12, 6, 0.55));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 2px;
+      image-rendering: pixelated;
+    }
+
+    .rpg-mini-btn:hover {
+      filter: brightness(1.07) drop-shadow(0 3px 0 rgba(20, 12, 6, 0.55));
+    }
+
+    .rpg-mini-btn:active {
+      transform: translateY(1px);
+    }
+
+    .rpg-mini-btn img {
+      width: 20px;
+      height: 20px;
+      image-rendering: pixelated;
+    }
+
+    /* Hotbar Container — stays above Inventory & Chest modals so it's NEVER covered! */
+    #hud-bottom-bar {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: max(6px, env(safe-area-inset-bottom));
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      pointer-events: none;
+      max-width: 96vw;
+    }
+
+    .context-hint {
+      font-size: 10px;
+      font-weight: 700;
+      color: #4a2610;
+      background: transparent;
+      border-style: solid;
+      border-width: 4px;
+      border-image: var(--px-pill-parchment) 2 fill / 4px / 0 stretch;
+      box-shadow: none;
+      filter: drop-shadow(0 2px 0 rgba(20, 12, 6, 0.45));
+      padding: 2px 8px;
+      border-radius: 0;
+      image-rendering: pixelated;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .hotbar {
+      display: flex;
+      gap: 4px;
+      padding: 5px;
+      pointer-events: auto;
+      max-width: 100%;
+      overflow: visible;
+    }
+
+    #hotbar.pixel-panel {
+      background: transparent;
+      border-style: solid;
+      border-width: 6px;
+      border-image: var(--px-panel-hotbar) 3 fill / 6px / 0 stretch;
+      box-shadow: none;
+      filter: drop-shadow(0 4px 0 rgba(20, 12, 6, 0.55));
+      border-radius: 0;
+    }
+
+    .item-slot {
+      width: 44px;
+      height: 44px;
+      background: url('assets/sprites/book_ui_slot.png') center / 100% 100% no-repeat;
+      border: none;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 3px;
+      border-radius: 0;
+      image-rendering: pixelated;
+      touch-action: none;
+    }
+
+    .item-slot:hover {
+      filter: brightness(1.07);
+    }
+
+    .item-slot.selected {
+      background: url('assets/sprites/book_ui_slot.png') center / 100% 100% no-repeat;
+      filter: brightness(1.08);
+    }
+
+    .item-slot.drag-over {
+      background: url('assets/sprites/book_ui_slot.png') center / 100% 100% no-repeat !important;
+      box-shadow: inset 0 0 0 2px #4d963f;
+      filter: brightness(1.1);
+    }
+
+    #hotbar .item-slot {
+      background: url('assets/sprites/book_ui_slot.png') center / 100% 100% no-repeat;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 3px;
+      image-rendering: pixelated;
+    }
+
+    #hotbar .item-slot:hover {
+      filter: brightness(1.07);
+    }
+
+    #hotbar .item-slot.selected {
+      background: url('assets/sprites/book_ui_slot.png') center / 100% 100% no-repeat;
+      box-shadow: none;
+      filter: brightness(1.08);
+    }
+
+    #hotbar .item-slot.selected::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -13px;
+      width: 24px;
+      height: 24px;
+      background: url('assets/sprites/ui_hand_cursor.png') center / contain no-repeat;
+      image-rendering: pixelated;
+      pointer-events: none;
+      z-index: 12;
+      filter: drop-shadow(0 2px 0 rgba(20, 12, 6, 0.65));
+      transform: translateX(-50%);
+      animation: hotbarHandBob 0.9s ease-in-out infinite;
+    }
+
+    @keyframes hotbarHandBob {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, -3px); }
+    }
+
+    #hotbar .item-slot.drag-over {
+      background: url('assets/sprites/book_ui_slot.png') center / 100% 100% no-repeat !important;
+      box-shadow: inset 0 0 0 2px #4d963f;
+      filter: brightness(1.1);
+    }
+
+    #hotbar .item-slot.slot-broken,
+    .item-slot.slot-broken {
+      background: url('assets/sprites/book_ui_slot.png') center / 100% 100% no-repeat;
+      box-shadow: inset 0 0 0 2px #d43f3f;
+      filter: sepia(0.35) saturate(1.45) hue-rotate(-25deg);
+    }
+
+    .slot-key {
+      position: absolute;
+      top: 2px;
+      left: 4px;
+      font-size: 8px;
+      color: #5c3317;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .slot-icon {
+      width: 26px;
+      height: 26px;
+      image-rendering: pixelated;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .slot-count {
+      position: absolute;
+      bottom: 2px;
+      right: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #fffbe8;
+      text-shadow: 1px 1px 0 #3b2110, -1px 0 0 #3b2110, 0 -1px 0 #3b2110;
+      pointer-events: none;
+    }
+
+    .slot-torch-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 14px;
+      height: 14px;
+      background: #c9581a;
+      border: 1px solid #4a2610;
+      border-radius: 0;
+      clip-path: var(--px-clip-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      box-shadow: 0 1px 0 rgba(20, 12, 6, 0.55);
+    }
+
+    .slot-torch-badge img {
+      width: 11px;
+      height: 11px;
+      image-rendering: pixelated;
+    }
+
+    .slot-durability-bar {
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      bottom: 3px;
+      height: 4px;
+      background: #4a2610;
+      border: 1px solid #2b1609;
+      pointer-events: none;
+    }
+
+    .slot-durability-fill {
+      height: 100%;
+      background: #6bc46d;
+    }
+
+    .slot-broken-tag {
+      position: absolute;
+      bottom: 1px;
+      right: 2px;
+      font-size: 7px;
+      font-weight: 700;
+      color: #ff8e8e;
+      text-shadow: 1px 1px 0 #000;
+      pointer-events: none;
+    }
+
+    .rarity-rare {
+      color: #2567a8;
+    }
+
+    /* Vitals Bar (HP, Hunger, Thirst) neatly above Hotbar, or at bottom with Expand button when Hotbar is hidden */
+    .hud-vitals-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      pointer-events: none;
+      max-width: 96vw;
+    }
+
+    .hud-vitals-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(108px, 1fr));
+      gap: 6px;
+      padding: 4px 7px;
+      width: min(444px, 94vw);
+      pointer-events: none;
+    }
+
+    #hud-bottom-bar.hotbar-hidden .hud-vitals-bar {
+      width: min(404px, calc(94vw - 44px));
+    }
+
+    #hud-bottom-bar.hotbar-hidden #hotbar,
+    #hud-bottom-bar.hotbar-hidden #context-hint,
+    #hud-bottom-bar.hotbar-hidden #slot-name-tag {
+      display: none !important;
+    }
+
+    .hud-expand-hotbar-btn {
+      width: 34px;
+      height: 30px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      pointer-events: auto;
+      background: transparent;
+      border-style: solid;
+      border-width: 5px;
+      border-image: var(--px-btn-primary) 3 fill / 5px / 0 stretch;
+      filter: drop-shadow(0 3px 0 rgba(20, 12, 6, 0.55));
+      border-radius: 0;
+      image-rendering: pixelated;
+      color: #fffbe8;
+    }
+
+    .hud-expand-hotbar-btn:hover {
+      filter: brightness(1.12) drop-shadow(0 3px 0 rgba(20, 12, 6, 0.55));
+    }
+
+    .hud-expand-hotbar-btn:active {
+      transform: translateY(1px);
+    }
+
+    .hud-expand-hotbar-btn svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    #hotbar .hotbar-hide-btn {
+      background: url('assets/sprites/book_ui_slot.png') center / 100% 100% no-repeat;
+      border: none;
+      margin: 0;
+      color: #5c3317;
+      font-family: 'Silkscreen', monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 3px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    #hotbar .hotbar-hide-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    #hotbar .hotbar-hide-btn:active {
+      transform: translateY(1px);
+    }
+
+    #hotbar .hotbar-hide-btn svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+
+    .hotbar-hide-label {
+      font-size: 7px;
+      font-weight: 700;
+      line-height: 1;
+      color: #5c3317;
+      letter-spacing: 0.2px;
+      pointer-events: none;
+    }
+
+    .hud-vitals-bar .stat-row {
+      gap: 4px;
+      font-size: 9px;
+    }
+
+    .hud-vitals-bar .stat-label {
+      width: auto;
+      font-size: 8px;
+    }
+
+    .hud-vitals-bar .stat-bar {
+      height: 8px;
+    }
+
+    .hud-vitals-bar .stat-val {
+      width: 22px;
+      font-size: 8px;
+    }
+
+    .slot-name-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: #4a2610;
+      background: transparent;
+      border-style: solid;
+      border-width: 4px;
+      border-image: var(--px-pill-parchment) 2 fill / 4px / 0 stretch;
+      box-shadow: none;
+      filter: drop-shadow(0 2px 0 rgba(20, 12, 6, 0.45));
+      padding: 2px 8px;
+      border-radius: 0;
+      image-rendering: pixelated;
+      min-height: 16px;
+      margin-bottom: 2px;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+      pointer-events: none;
+    }
+
+    .slot-name-tag.visible {
+      opacity: 1;
+    }
+
+    /* Compact Pixel-Art Fishing Minigame Overlay (Directly Above Stats Bars, Zero Text) */
+    #overlay-fishing {
+      position: fixed;
+      inset: 0;
+      z-index: 72;
+      display: none;
+      background: transparent;
+      pointer-events: none;
+      image-rendering: pixelated;
+    }
+
+    #overlay-fishing.visible {
+      display: block;
+    }
+
+    .fishing-card {
+      position: fixed;
+      left: 50%;
+      bottom: calc(max(10px, env(safe-area-inset-bottom)) + 108px);
+      transform: translateX(-50%);
+      width: min(300px, 56vw);
+      padding: 4px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: transparent;
+      border-style: solid;
+      border-width: 4px;
+      border-image: var(--px-panel-hotbar) 3 fill / 4px / 0 stretch;
+      border-radius: 0;
+      box-shadow: none;
+      filter: drop-shadow(0 3px 0 rgba(20, 12, 6, 0.55));
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+
+    .fishing-track {
+      position: relative;
+      width: 100%;
+      height: 15px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          #203345 0px,
+          #203345 8px,
+          #294057 8px,
+          #294057 10px
+        );
+      border: 2px solid #4a2610;
+      border-radius: 0;
+      clip-path: var(--px-clip-2);
+      box-shadow:
+        inset 0 2px 0 #13202c,
+        inset 0 -2px 0 #35506b;
+      overflow: hidden;
+    }
+
+    .fishing-green-zone {
+      position: absolute;
+      top: 1px;
+      bottom: 1px;
+      left: 33%;
+      width: 34%;
+      background: #46b555;
+      border-left: 2px solid #c6ffba;
+      border-right: 2px solid #c6ffba;
+      box-shadow:
+        inset 0 2px 0 #7ef082,
+        inset 0 -2px 0 #2c7d38;
+    }
+
+    .fishing-green-zone.in-zone {
+      background: #5ee06d;
+      border-left-color: #ffffff;
+      border-right-color: #ffffff;
+      box-shadow:
+        inset 0 2px 0 #b8ffad,
+        inset 0 -2px 0 #379c45;
+    }
+
+    .fishing-dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 13px;
+      height: 13px;
+      transform: translate(-50%, -50%);
+      border-radius: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      image-rendering: pixelated;
+    }
+
+    .fishing-dot svg {
+      width: 13px;
+      height: 13px;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .fishing-progress-wrap {
+      width: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .fishing-progress-bar {
+      flex: 1;
+      height: 8px;
+      background: #5c371d;
+      border: 2px solid #4a2610;
+      border-radius: 0;
+      clip-path: var(--px-clip-2);
+      overflow: hidden;
+      padding: 0;
+    }
+
+    .fishing-progress-fill {
+      height: 100%;
+      width: 25%;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          #66cf67 0px,
+          #66cf67 6px,
+          #47a34d 6px,
+          #47a34d 8px
+        );
+      box-shadow:
+        inset 0 1px 0 #b4ff9c,
+        inset 0 -1px 0 #2e7334;
+      transition: width 0.06s steps(12);
+    }
+
+    /* Compact Rounded-Pixelated Left/Right Fishing Arrow Buttons closer to screen center */
+    .fishing-side-btn {
+      position: fixed;
+      top: 55%;
+      transform: translateY(-50%);
+      width: clamp(54px, 8.5vw, 72px);
+      height: clamp(48px, 10dvh, 60px);
+      border-radius: 0;
+      border-style: solid;
+      border-width: 5px;
+      border-image: var(--px-panel-parchment) 3 fill / 5px / 0 stretch;
+      background: transparent;
+      box-shadow: none;
+      filter: drop-shadow(0 3px 0 rgba(20, 12, 6, 0.55));
+      color: #4a2610;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      pointer-events: auto;
+      touch-action: manipulation;
+      image-rendering: pixelated;
+      z-index: 74;
+    }
+
+    .fishing-side-btn.left-btn {
+      left: clamp(16%, 20vw, 26%);
+    }
+
+    .fishing-side-btn.right-btn {
+      right: clamp(16%, 20vw, 26%);
+    }
+
+    .fishing-side-btn .fish-btn-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .fishing-side-btn .fish-btn-arrow svg {
+      width: 22px;
+      height: 18px;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .fishing-side-btn:hover {
+      filter: brightness(1.06) drop-shadow(0 3px 0 rgba(20, 12, 6, 0.55));
+    }
+
+    .fishing-side-btn:active,
+    .fishing-side-btn.pushed {
+      transform: translateY(calc(-50% + 3px));
+      filter: brightness(0.94) drop-shadow(0 1px 0 rgba(20, 12, 6, 0.55));
+    }
+
+    @media (max-height: 450px) {
+      .fishing-card {
+        bottom: calc(max(8px, env(safe-area-inset-bottom)) + 90px);
+        width: min(260px, 52vw);
+      }
+      .fishing-side-btn {
+        width: 52px;
+        height: 46px;
+      }
+    }
+
+    .gameover-char-img {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      filter: drop-shadow(0 4px 0 rgba(16, 8, 6, 0.78));
+      pointer-events: none;
+    }
+
+    /* Fullscreen Overlays */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(12, 16, 13, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      pointer-events: auto;
+    }
+
+    .overlay-backdrop.visible {
+      display: flex;
+    }
+
+    /* Cute Left-Aligned Main Menu (Unified Parchment Theme) */
+    #overlay-title {
+      justify-content: flex-start;
+      align-items: center;
+      padding-left: clamp(20px, 5vw, 56px);
+      background: rgba(16, 14, 10, 0.36);
+    }
+
+    .main-menu-panel {
+      width: min(336px, 86vw);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 11px;
+    }
+
+    .menu-brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .menu-mascot-frame {
+      width: 54px;
+      height: 54px;
+      background: url('assets/sprites/book_ui_slot.png') center / 100% 100% no-repeat;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      image-rendering: pixelated;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      cursor: default;
+    }
+
+    .menu-mascot-img {
+      width: 42px;
+      height: 42px;
+      image-rendering: pixelated;
+      object-fit: contain;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .title-logo {
+      font-size: clamp(19px, 2.8vw, 24px);
+      font-weight: 700;
+      color: #4a2610;
+      text-shadow: 0 2px 0 #fde4c2;
+      letter-spacing: 0.5px;
+      line-height: 1.15;
+    }
+
+    .menu-tagline {
+      font-size: 10px;
+      color: #5c3317;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .menu-btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      margin-top: 2px;
+    }
+
+    .menu-btn-stack .px-btn {
+      width: 100%;
+      justify-content: flex-start;
+      padding-left: 16px;
+    }
+
+    /* Modals that keep Hotbar + Vitals Bar visible at bottom */
+    .overlay-above-hotbar {
+      align-items: center;
+      padding-bottom: 114px;
+    }
+
+    .modal-card {
+      position: relative;
+      width: min(720px, 94vw);
+      max-height: calc(100dvh - 130px);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow: visible;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 2px solid #c99462;
+      padding-bottom: 6px;
+      padding-right: 26px;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #4a2610;
+      letter-spacing: 0.4px;
+    }
+
+    /* Split Panels */
+    .split-body {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 10px;
+      min-height: 0;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .sub-panel {
+      background: transparent;
+      border-style: solid;
+      border-width: 6px;
+      border-image: var(--px-panel-sub) 3 fill / 6px / 0 stretch;
+      box-shadow: none;
+      border-radius: 0;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-height: 0;
+      overflow: hidden;
+      image-rendering: pixelated;
+    }
+
+    .sub-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: #4a2610;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .inv-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 44px);
+      gap: 4px;
+      justify-content: center;
+      overflow-y: auto;
+      padding: 2px 14px 2px 2px;
+      flex: 1;
+    }
+
+    .chest-grid-panel {
+      display: grid;
+      grid-template-columns: repeat(6, 44px);
+      gap: 4px;
+      justify-content: center;
+      align-content: start;
+      overflow-y: auto;
+      padding: 2px 14px 2px 2px;
+      flex: 1;
+    }
+
+    /* Equipment & Character Preview */
+    .equip-layout {
+      display: grid;
+      grid-template-columns: 64px 1fr 64px;
+      gap: 6px;
+      align-items: center;
+      justify-items: center;
+      flex: 1;
+    }
+
+    .equip-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .equip-slot-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .equip-label {
+      font-size: 8px;
+      color: #5c3317;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .char-preview-box {
+      width: 100%;
+      min-height: 132px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 4px;
+      position: relative;
+    }
+
+    .char-preview-img {
+      width: 72px;
+      height: 72px;
+      image-rendering: pixelated;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 0 rgba(74, 38, 16, 0.35));
+    }
+
+    .char-bonus-list {
+      font-size: 8px;
+      color: #4a2610;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .torch-status-pill {
+      padding: 2px 6px;
+      font-size: 8px;
+      font-weight: 700;
+      border-radius: 0;
+      color: #7a4b26;
+    }
+
+    .torch-status-pill.lit {
+      color: #b84214;
+    }
+
+    /* Unified Two-Panel Parchment Layout (Default for Inventory, Chest, Emblems, Kai Trade & future screens) */
+    #overlay-inventory .modal-card,
+    #overlay-chest .modal-card,
+    .dual-panel-modal .modal-card {
+      position: relative;
+      width: min(680px, 92vw);
+      height: auto;
+      max-height: calc(100dvh - 118px);
+      padding: 0;
+      gap: 0;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      image-rendering: pixelated;
+      color: #4a2610;
+      overflow: visible;
+    }
+
+    #overlay-inventory .book-spread-pages,
+    #overlay-chest .book-spread-pages,
+    .dual-panel-modal .book-spread-pages {
+      position: relative;
+      inset: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 14px;
+      padding: 0;
+      min-height: 0;
+      overflow: visible;
+    }
+
+    #overlay-inventory .book-page-col,
+    #overlay-chest .book-page-col,
+    .dual-panel-modal .book-page-col {
+      background: transparent;
+      border-style: solid;
+      border-width: 6px;
+      border-image: var(--px-panel-parchment) 3 fill / 6px / 0 stretch;
+      box-shadow: none;
+      filter: drop-shadow(0 4px 0 rgba(20, 12, 6, 0.55));
+      border-radius: 0;
+      padding: 8px 9px;
+      gap: 6px;
+      image-rendering: pixelated;
+    }
+
+    #overlay-chest .book-page-col:last-child .book-page-header,
+    #overlay-inventory .book-page-col:last-child .book-page-header,
+    .dual-panel-modal .book-page-col:last-child .book-page-header {
+      padding-right: 28px;
+    }
+
+    .book-page-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .book-page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      padding: 0 3px;
+      flex-shrink: 0;
+    }
+
+    .book-page-title {
+      font-size: clamp(9px, 1.35vw, 13px);
+      font-weight: 700;
+      color: #4a2610;
+      letter-spacing: 0.4px;
+      line-height: 1.1;
+    }
+
+    .book-page-meta {
+      font-size: clamp(7px, 1vw, 9px);
+      font-weight: 700;
+      color: #7a451c;
+      line-height: 1.1;
+    }
+
+    .book-riveted-panel {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 6px;
+      border-style: solid;
+      border-width: 10px;
+      border-image: url('assets/sprites/book_ui_panel.png') 12 fill / 10px / 0 stretch;
+      background: transparent;
+      image-rendering: pixelated;
+      overflow: hidden;
+    }
+
+    .book-riveted-panel .inv-grid,
+    .book-riveted-panel .chest-grid-panel {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 3px;
+      justify-content: center;
+      align-content: start;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 1px 14px 1px 1px;
+      flex: 1;
+    }
+
+    #overlay-inventory .book-riveted-panel .inv-grid,
+    #overlay-chest .book-riveted-panel .inv-grid,
+    #overlay-chest .book-riveted-panel .chest-grid-panel {
+      overflow: hidden;
+      padding: 1px;
+    }
+
+    .inv-pagination-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .inv-pagination-bar.visible {
+      display: flex;
+    }
+
+    .inv-page-btn {
+      font-family: 'Silkscreen', monospace;
+      font-size: 9px;
+      font-weight: 700;
+      color: #fff6e0;
+      background: transparent;
+      border-style: solid;
+      border-width: 4px;
+      border-image: var(--px-btn-default) 3 fill / 4px / 0 stretch;
+      padding: 2px 7px;
+      min-height: 26px;
+      cursor: pointer;
+      line-height: 1;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 2px 0 rgba(20, 12, 6, 0.45));
+    }
+
+    .inv-page-btn:hover:not(:disabled) {
+      filter: brightness(1.1) drop-shadow(0 2px 0 rgba(20, 12, 6, 0.45));
+    }
+
+    .inv-page-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .inv-page-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+      border-image: var(--px-btn-off) 3 fill / 4px / 0 stretch;
+    }
+
+    .inv-page-label {
+      font-size: 9px;
+      font-weight: 700;
+      color: #5c3317;
+      letter-spacing: 0.3px;
+      text-align: center;
+      flex: 1;
+    }
+
+    .book-riveted-panel .inv-grid::-webkit-scrollbar,
+    .book-riveted-panel .chest-grid-panel::-webkit-scrollbar,
+    .inv-grid::-webkit-scrollbar,
+    .chest-grid-panel::-webkit-scrollbar,
+    .recipe-list::-webkit-scrollbar,
+    .fish-rod-scroll::-webkit-scrollbar,
+    .settings-body::-webkit-scrollbar,
+    .quest-list::-webkit-scrollbar,
+    .emblem-equipped-grid::-webkit-scrollbar,
+    .emblem-owned-list::-webkit-scrollbar,
+    .traveler-trade-list::-webkit-scrollbar,
+    .craft-slots-panel::-webkit-scrollbar {
+      width: 7px;
+    }
+
+    .book-riveted-panel .inv-grid::-webkit-scrollbar-track,
+    .book-riveted-panel .chest-grid-panel::-webkit-scrollbar-track,
+    .inv-grid::-webkit-scrollbar-track,
+    .chest-grid-panel::-webkit-scrollbar-track,
+    .recipe-list::-webkit-scrollbar-track,
+    .fish-rod-scroll::-webkit-scrollbar-track,
+    .settings-body::-webkit-scrollbar-track,
+    .quest-list::-webkit-scrollbar-track,
+    .emblem-equipped-grid::-webkit-scrollbar-track,
+    .emblem-owned-list::-webkit-scrollbar-track,
+    .traveler-trade-list::-webkit-scrollbar-track,
+    .craft-slots-panel::-webkit-scrollbar-track {
+      background: rgba(125, 72, 34, 0.14);
+    }
+
+    .book-riveted-panel .inv-grid::-webkit-scrollbar-thumb,
+    .book-riveted-panel .chest-grid-panel::-webkit-scrollbar-thumb,
+    .inv-grid::-webkit-scrollbar-thumb,
+    .chest-grid-panel::-webkit-scrollbar-thumb,
+    .recipe-list::-webkit-scrollbar-thumb,
+    .fish-rod-scroll::-webkit-scrollbar-thumb,
+    .settings-body::-webkit-scrollbar-thumb,
+    .quest-list::-webkit-scrollbar-thumb,
+    .emblem-equipped-grid::-webkit-scrollbar-thumb,
+    .emblem-owned-list::-webkit-scrollbar-thumb,
+    .traveler-trade-list::-webkit-scrollbar-thumb,
+    .craft-slots-panel::-webkit-scrollbar-thumb {
+      background: #9e6234;
+      border: 1px solid #4a2610;
+    }
+
+    /* Index Book Chamfered Slot Box */
+    #overlay-inventory .item-slot,
+    #overlay-chest .item-slot,
+    #overlay-gravestone .item-slot {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      background: url('assets/sprites/book_ui_slot.png') center / 100% 100% no-repeat;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 3px;
+      image-rendering: pixelated;
+    }
+
+    #overlay-inventory .item-slot .slot-icon,
+    #overlay-chest .item-slot .slot-icon,
+    #overlay-gravestone .item-slot .slot-icon {
+      width: 68%;
+      height: 68%;
+    }
+
+    #overlay-inventory .item-slot .slot-count,
+    #overlay-chest .item-slot .slot-count,
+    #overlay-gravestone .item-slot .slot-count {
+      font-size: clamp(7px, 1vw, 9px);
+      bottom: 2px;
+      right: 3px;
+    }
+
+    /* Right Page Equipment & Explorer Preview */
+    #overlay-inventory .equip-layout {
+      display: grid;
+      grid-template-columns: clamp(32px, 5.4vw, 46px) 1fr clamp(32px, 5.4vw, 46px);
+      gap: 5px;
+      align-items: center;
+      justify-items: center;
+      flex: 1;
+      min-height: 0;
+    }
+
+    #overlay-inventory .equip-col {
+      gap: 4px;
+      width: 100%;
+    }
+
+    #overlay-inventory .equip-slot-wrap {
+      width: 100%;
+      gap: 1px;
+    }
+
+    #overlay-inventory .equip-col .item-slot {
+      width: clamp(30px, 5vw, 44px);
+      height: clamp(30px, 5vw, 44px);
+      background: url('assets/sprites/book_ui_scallop_box.png') center / 100% 100% no-repeat;
+    }
+
+    #overlay-inventory .equip-label {
+      font-size: clamp(6px, 0.85vw, 8px);
+      color: #5c3317;
+      font-weight: 700;
+      line-height: 1.05;
+    }
+
+    #overlay-inventory .char-preview-box {
+      width: 100%;
+      min-height: 0;
+      height: 100%;
+      max-height: 204px;
+      border-style: solid;
+      border-width: 8px;
+      border-image: url('assets/sprites/book_ui_scallop_box.png') 10 fill / 8px / 0 stretch;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      padding: 6px 4px;
+      gap: 4px;
+      image-rendering: pixelated;
+    }
+
+    #overlay-inventory .char-preview-img {
+      width: clamp(64px, 10.5vw, 94px);
+      height: clamp(64px, 10.5vw, 94px);
+      transform: none;
+      image-rendering: pixelated;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 0 rgba(74, 38, 16, 0.35));
+    }
+
+    #overlay-inventory #char-level-badge {
+      font-size: clamp(7px, 0.95vw, 9px);
+      color: #2b6b28 !important;
+      text-shadow: none;
+    }
+
+    #overlay-inventory .char-bonus-list {
+      font-size: clamp(6.5px, 0.85vw, 8px);
+      color: #4a2610;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    #overlay-inventory .torch-status-pill {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 0;
+      font-size: clamp(7px, 0.95vw, 8.5px);
+      color: #7a4b26;
+      font-weight: 700;
+      box-shadow: none;
+    }
+
+    #overlay-inventory .torch-status-pill.lit {
+      background: transparent;
+      color: #b84214;
+      box-shadow: none;
+    }
+
+    .book-footer-hint {
+      font-size: clamp(6.5px, 0.85vw, 8px);
+      color: #7a4b26;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.1;
+      flex-shrink: 0;
+    }
+
+    /* Bulletin Board Daily Quests List */
+    .quest-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      padding-right: 14px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .quest-card {
+      background: transparent;
+      border-style: solid;
+      border-width: 6px;
+      border-image: var(--px-card-light) 3 fill / 6px / 0 stretch;
+      box-shadow: none;
+      border-radius: 0;
+      padding: 5px 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #4a2610;
+      image-rendering: pixelated;
+    }
+
+    .quest-card.done {
+      border-image: var(--px-card-done) 3 fill / 6px / 0 stretch;
+    }
+
+    .quest-card.claimed {
+      opacity: 0.65;
+      border-image: var(--px-panel-sub) 3 fill / 6px / 0 stretch;
+    }
+
+    .quest-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .quest-icon-box {
+      width: 38px;
+      height: 38px;
+      background: url('assets/sprites/book_ui_slot.png') center / 100% 100% no-repeat;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      image-rendering: pixelated;
+    }
+
+    .quest-icon-box img {
+      width: 24px;
+      height: 24px;
+      image-rendering: pixelated;
+      object-fit: contain;
+    }
+
+    .quest-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .quest-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #4a2610;
+    }
+
+    .quest-desc {
+      font-size: 9px;
+      color: #7a451c;
+      font-weight: 700;
+    }
+
+    .quest-progress-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .quest-progress-bar {
+      flex: 1;
+      max-width: 150px;
+      height: 8px;
+      background: #7d4822;
+      border: 1px solid #4a2610;
+      border-radius: 0;
+      clip-path: var(--px-clip-2);
+      overflow: hidden;
+    }
+
+    .quest-progress-fill {
+      height: 100%;
+      background: #5da844;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .quest-progress-text {
+      font-size: 9px;
+      font-weight: 700;
+      color: #5c3317;
+    }
+
+    .quest-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .quest-rewards {
+      font-size: 9px;
+      font-weight: 700;
+      color: #8c4814;
+      white-space: nowrap;
+    }
+
+    /* Crafting & Cooking List (Parchment Cards) */
+    .recipe-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+      overflow-y: auto;
+      padding-right: 14px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .fish-rod-scroll {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 4px 14px 6px 2px;
+      overflow-y: auto;
+      flex: 1;
+      min-height: 0;
+      max-height: 220px;
+    }
+
+    .recipe-item {
+      background: transparent;
+      border-style: solid;
+      border-width: 6px;
+      border-image: var(--px-card-light) 3 fill / 6px / 0 stretch;
+      box-shadow: none;
+      border-radius: 0;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      color: #4a2610;
+      image-rendering: pixelated;
+    }
+
+    .recipe-item.locked,
+    .recipe-item.unavailable {
+      opacity: 0.48;
+      filter: grayscale(0.65) brightness(0.86);
+    }
+
+    .recipe-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #4a2610;
+    }
+
+    .recipe-desc { font-size: 9px; color: #7a451c; line-height: 1.35; }
+    .recipe-cost { font-size: 9px; color: #8c4814; font-weight: 700; }
+
+    /* Simplified Item-Grid Crafting Modal (Hand Craft, Carpenter Bench, Workbench) */
+    #overlay-craft .modal-card.craft-grid-modal {
+      width: min(560px, 92vw);
+    }
+
+    .craft-grid-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(190px, 0.95fr);
+      gap: 8px;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .craft-slots-panel {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      max-height: min(260px, 52dvh);
+      overflow-y: auto;
+      padding: 6px 14px 16px 6px;
+    }
+
+    .craft-item-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+      gap: 6px;
+      align-content: start;
+    }
+
+    .craft-grid-slot {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      min-width: 44px;
+      min-height: 44px;
+      position: relative;
+      overflow: visible;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: url('assets/sprites/book_ui_slot.png') center / 100% 100% no-repeat;
+      border: none;
+      padding: 4px;
+      cursor: pointer;
+      image-rendering: pixelated;
+    }
+
+    .craft-grid-slot img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+
+    .craft-grid-slot.unavailable {
+      opacity: 0.44;
+      filter: grayscale(0.7) brightness(0.84);
+    }
+
+    .craft-grid-slot.unavailable.selected {
+      opacity: 0.78;
+    }
+
+    .craft-grid-slot.unavailable img {
+      opacity: 0.85;
+    }
+
+    .craft-grid-slot.selected {
+      outline: none;
+      box-shadow: none;
+      filter: brightness(1.08);
+      z-index: 4;
+    }
+
+    /* Unclipped floating hand pointer overlaid above grid scroll containers so it is never truncated */
+    .grid-hand-cursor {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 24px;
+      height: 24px;
+      background: url('assets/sprites/ui_hand_cursor.png') center / contain no-repeat;
+      image-rendering: pixelated;
+      pointer-events: none;
+      z-index: 135;
+      display: none;
+      filter: drop-shadow(0 2px 0 rgba(20, 12, 6, 0.65));
+      transform: translateX(-50%);
+      animation: hotbarHandBob 0.9s ease-in-out infinite;
+    }
+
+    .grid-hand-cursor.visible {
+      display: block;
+    }
+
+    .fishing-minigame-hidden {
+      display: none !important;
+    }
+
+    #inv-item-tooltip {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 140;
+      display: none;
+      pointer-events: none;
+      padding: 4px 8px;
+      background: #2b1a10;
+      border: 2px solid #f5cfa3;
+      box-shadow:
+        inset 0 -2px 0 #1c1009,
+        0 3px 0 rgba(16, 10, 6, 0.55);
+      color: #fff6e0;
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      text-align: center;
+      -webkit-font-smoothing: none;
+      -moz-osx-font-smoothing: grayscale;
+      font-smooth: never;
+      text-rendering: optimizeSpeed;
+      image-rendering: pixelated;
+    }
+
+    #inv-item-tooltip.visible {
+      display: block;
+    }
+
+    .craft-grid-slot.craftable::after {
+      content: '';
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 6px;
+      height: 6px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6' viewBox='0 0 6 6' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h4v1h1v4H5v1H1V5H0V1h1V0z' fill='%23241812'/%3E%3Crect x='1' y='1' width='4' height='4' fill='%234fa844'/%3E%3Crect x='1' y='1' width='4' height='1' fill='%2388e075'/%3E%3Crect x='1' y='4' width='4' height='1' fill='%232e6e26'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+      border: none;
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+
+    .craft-grid-slot.done::after {
+      content: '';
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 6px;
+      height: 6px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6' viewBox='0 0 6 6' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h4v1h1v4H5v1H1V5H0V1h1V0z' fill='%23241812'/%3E%3Crect x='1' y='1' width='4' height='4' fill='%23e6b83c'/%3E%3Crect x='1' y='1' width='4' height='1' fill='%23fff099'/%3E%3Crect x='1' y='4' width='4' height='1' fill='%239e6d14'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+      border: none;
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+
+    .craft-slot-qty {
+      position: absolute;
+      right: 4px;
+      bottom: 2px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #fffbe8;
+      text-shadow: -1px -1px 0 #3b2110, 1px -1px 0 #3b2110, -1px 1px 0 #3b2110, 1px 1px 0 #3b2110;
+      pointer-events: none;
+    }
+
+    .craft-detail-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 0;
+    }
+
+    .craft-detail-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .craft-detail-icon-box {
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: url('assets/sprites/book_ui_slot.png') center / 100% 100% no-repeat;
+      image-rendering: pixelated;
+    }
+
+    .craft-detail-icon-box img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    .craft-detail-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .craft-detail-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: #4a2610;
+      line-height: 1.25;
+    }
+
+    .craft-detail-desc {
+      font-size: 8.5px;
+      color: #7a451c;
+      line-height: 1.3;
+    }
+
+    .craft-cost-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .craft-cost-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      background: #f9dcb9;
+      border: 2px solid #a86e3e;
+      font-size: 9px;
+      font-weight: 700;
+      color: #3d7d44;
+    }
+
+    .craft-cost-chip.missing {
+      color: #b84232;
+      background: #f5d2be;
+      border-color: #b86c4a;
+    }
+
+    .craft-cost-chip img {
+      width: 14px;
+      height: 14px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    @media (max-width: 560px) {
+      .craft-grid-layout {
+        grid-template-columns: 1fr;
+      }
+      .craft-slots-panel {
+        max-height: 148px;
+      }
+    }
+
+    /* Settings Modal (Parchment Theme) */
+    .settings-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      padding-right: 14px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .settings-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border-style: solid;
+      border-width: 6px;
+      border-image: var(--px-card-light) 3 fill / 6px / 0 stretch;
+      padding: 4px 7px;
+      border-radius: 0;
+      font-size: 10px;
+      font-weight: 700;
+      color: #4a2610;
+      image-rendering: pixelated;
+    }
+
+    .dev-section {
+      background: transparent;
+      border-style: solid;
+      border-width: 6px;
+      border-image: var(--px-card-dev) 3 fill / 6px / 0 stretch;
+      padding: 6px;
+      border-radius: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      image-rendering: pixelated;
+    }
+
+    .dev-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #5b2875;
+    }
+
+    .dev-login-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .px-input {
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      background: transparent;
+      color: #4a2610;
+      border-style: solid;
+      border-width: 4px;
+      border-image: var(--px-pill-input) 2 fill / 4px / 0 stretch;
+      padding: 5px 6px;
+      border-radius: 0;
+      outline: none;
+      width: 100%;
+      image-rendering: pixelated;
+    }
+
+    .px-input:focus {
+      filter: brightness(1.03);
+    }
+
+    .masked-input {
+      -webkit-text-security: disc;
+    }
+
+    /* Long-Press Quantity Transfer Popover */
+    #qty-popover {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(10, 8, 6, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+    }
+
+    #qty-popover.visible {
+      display: flex;
+    }
+
+    .qty-card {
+      position: relative;
+      width: min(300px, 90vw);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .qty-num {
+      min-width: 48px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #4a2610;
+    }
+
+    /* Drag Ghost */
+    #drag-ghost {
+      position: fixed;
+      z-index: 120;
+      pointer-events: none;
+      display: none;
+      width: 44px;
+      height: 44px;
+      align-items: center;
+      justify-content: center;
+      background: url('assets/sprites/book_ui_slot.png') center / 100% 100% no-repeat;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 3px 0 rgba(20, 12, 6, 0.6));
+      image-rendering: pixelated;
+    }
+
+    /* First-Time Visual & Gesture Tutorial Layer */
+    #tutorial-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      pointer-events: none;
+      display: none;
+    }
+
+    #tutorial-layer.active {
+      display: block;
+    }
+
+    .tut-strip {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      background: transparent;
+      border-style: solid;
+      border-width: 6px;
+      border-image: var(--px-panel-parchment) 3 fill / 6px / 0 stretch;
+      border-radius: 0;
+      box-shadow: none;
+      filter: drop-shadow(0 4px 0 rgba(20, 12, 6, 0.55));
+      image-rendering: pixelated;
+      pointer-events: auto;
+      max-width: min(420px, 86vw);
+    }
+
+    .tut-icons {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .tut-icon-box {
+      width: 26px;
+      height: 26px;
+      background: url('assets/sprites/book_ui_slot.png') center / 100% 100% no-repeat;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      image-rendering: pixelated;
+    }
+
+    .tut-icon-box img {
+      width: 18px;
+      height: 18px;
+      image-rendering: pixelated;
+      object-fit: contain;
+    }
+
+    .tut-arrow-sep {
+      color: #8c4814;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .tut-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #4a2610;
+      letter-spacing: 0.3px;
+      line-height: 1.25;
+    }
+
+    .tut-count {
+      font-size: 10px;
+      font-weight: 700;
+      color: #8c4814;
+      background: #ecc093;
+      border: 1px solid #a86e3e;
+      padding: 2px 6px;
+      border-radius: 0;
+      clip-path: var(--px-clip-2);
+      white-space: nowrap;
+    }
+
+    .tut-skip-btn {
+      font-family: 'Silkscreen', monospace;
+      font-size: 9px;
+      font-weight: 700;
+      color: #fffbe8;
+      background: transparent;
+      border-style: solid;
+      border-width: 6px;
+      border-image: var(--px-btn-default) 3 fill / 6px / 0 stretch;
+      box-shadow: none;
+      border-radius: 0;
+      image-rendering: pixelated;
+      padding: 2px 7px;
+      min-height: 28px;
+      cursor: pointer;
+      flex-shrink: 0;
+      pointer-events: auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .tut-skip-btn:hover {
+      filter: brightness(1.09);
+    }
+
+    .tut-skip-btn:active {
+      transform: translateY(1px);
+    }
+
+    .tut-ring {
+      position: fixed;
+      display: none;
+      border: 3px solid #ffe478;
+      border-radius: 0;
+      box-shadow: 0 0 0 2px rgba(36, 24, 18, 0.9);
+      pointer-events: none;
+      animation: tutPulseRing 1s steps(4) infinite;
+    }
+
+    .tut-ring.visible {
+      display: block;
+    }
+
+    @keyframes tutPulseRing {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.06); opacity: 0.7; }
+    }
+
+    .tut-hand {
+      position: fixed;
+      display: none;
+      width: 30px;
+      height: 30px;
+      background: url('assets/sprites/ui_hand_cursor.png') center / contain no-repeat;
+      image-rendering: pixelated;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 0 rgba(20, 12, 6, 0.72));
+      animation: tutBounceHand 0.9s ease-in-out infinite;
+      transform-origin: top center;
+    }
+
+    .tut-hand.visible {
+      display: block;
+    }
+
+    @keyframes tutBounceHand {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(0, -5px); }
+    }
+
+    /* Animated Movement Gesture Pad (dynamically centered over #pixel-analog) */
+    .tut-move-pad {
+      position: fixed;
+      left: max(calc(env(safe-area-inset-left) + 80px), min(11.5vw, 132px));
+      bottom: max(88px, calc(env(safe-area-inset-bottom) + 84px));
+      width: 116px;
+      height: 116px;
+      border-radius: 0;
+      border: 3px dashed #ffe478;
+      background: rgba(24, 18, 13, 0.28);
+      box-shadow: 0 0 0 2px rgba(36, 24, 18, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .tut-move-pad.visible {
+      display: flex;
+    }
+
+    .tut-move-dir {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: tutDirPulse 1.4s steps(3) infinite;
+    }
+
+    .tut-move-dir svg {
+      width: 10px;
+      height: 10px;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .tut-move-dir.up { top: 4px; left: 50%; transform: translateX(-50%); }
+    .tut-move-dir.down { bottom: 4px; left: 50%; transform: translateX(-50%); }
+    .tut-move-dir.left { left: 4px; top: 50%; transform: translateY(-50%); }
+    .tut-move-dir.right { right: 4px; top: 50%; transform: translateY(-50%); }
+
+    .tut-move-knob {
+      width: 22px;
+      height: 22px;
+      border-radius: 0;
+      clip-path: var(--px-clip-2);
+      background: #ffe478;
+      border: 2px solid #4a2610;
+      box-shadow: inset 0 2px 0 #fff7cc, inset 0 -2px 0 #c9942a, 0 2px 0 rgba(20, 12, 6, 0.65);
+      animation: tutDragCircle 2.2s ease-in-out infinite;
+    }
+
+    .tut-wasd-hint {
+      position: absolute;
+      bottom: -26px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9px;
+      font-weight: 700;
+      color: #4a2610;
+      background: transparent;
+      border-style: solid;
+      border-width: 4px;
+      border-image: var(--px-pill-parchment) 2 fill / 4px / 0 stretch;
+      padding: 1px 6px;
+      border-radius: 0;
+      image-rendering: pixelated;
+      white-space: nowrap;
+    }
+
+    @keyframes tutDirPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    @keyframes tutDragCircle {
+      0% { transform: translate(0, 0); }
+      20% { transform: translate(22px, 0); }
+      40% { transform: translate(0, 22px); }
+      60% { transform: translate(-22px, 0); }
+      80% { transform: translate(0, -22px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-height: 450px) {
+      .stats-card { padding: 4px 7px; gap: 3px; min-width: 148px; }
+      .hud-vitals-bar { padding: 3px 6px; gap: 5px; width: min(390px, 92vw); }
+      .item-slot { width: 38px; height: 38px; }
+      .inv-grid, .chest-grid-panel { grid-template-columns: repeat(6, 38px); }
+      .slot-icon { width: 22px; height: 22px; }
+      .rpg-action-cluster { bottom: 64px; grid-template-columns: repeat(2, 48px); gap: 5px; }
+      .rpg-btn { width: 48px; height: 48px; }
+      .rpg-btn.rpg-rotate { right: calc(100% + 5px); top: 53px; }
+      .rpg-btn.rpg-primary { width: 101px; height: 42px; }
+      .pixel-analog { width: 92px; height: 92px; left: max(calc(env(safe-area-inset-left) + 78px), min(11vw, 116px)); bottom: max(76px, calc(env(safe-area-inset-bottom) + 72px)); }
+      .tut-move-pad { left: max(calc(env(safe-area-inset-left) + 68px), min(11vw, 106px)); bottom: max(66px, calc(env(safe-area-inset-bottom) + 62px)); }
+      .adjust-analog-handle { width: 92px; height: 92px; }
+      .adjust-controls-card { padding: 10px 10px 9px; gap: 6px; }
+      .pixel-analog-base, .pixel-analog-base svg { width: 88px; height: 88px; }
+      .pixel-analog-knob, .pixel-analog-knob svg { width: 36px; height: 36px; }
+      .overlay-above-hotbar { padding-bottom: 92px; }
+      .modal-card { max-height: calc(100dvh - 104px); padding: 8px 10px; gap: 6px; }
+      .char-preview-box { min-height: 96px; }
+      .char-preview-img { width: 54px; height: 54px; }
+      .context-hint { display: none; }
+
+      #overlay-chest .modal-card,
+      #overlay-inventory .modal-card {
+        width: min(560px, 92vw);
+        max-height: calc(100dvh - 96px);
+        padding: 0;
+        gap: 0;
+      }
+      #overlay-chest .book-spread-pages,
+      #overlay-inventory .book-spread-pages {
+        column-gap: 10px;
+      }
+      #overlay-chest .book-page-col,
+      #overlay-inventory .book-page-col {
+        padding: 6px 8px;
+        gap: 3px;
+      }
+      #overlay-inventory .item-slot,
+      #overlay-chest .item-slot {
+        width: 100%;
+        height: auto;
+      }
+      #overlay-inventory .equip-col .item-slot {
+        width: 30px;
+        height: 30px;
+      }
+      .book-riveted-panel {
+        border-width: 7px;
+        border-image-width: 7px;
+        padding: 4px;
+      }
+      .book-riveted-panel .inv-grid,
+      .book-riveted-panel .chest-grid-panel {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 2px;
+      }
+      #overlay-inventory .char-preview-box {
+        min-height: 0;
+        border-width: 6px;
+        border-image-width: 6px;
+      }
+      #overlay-inventory .char-preview-img {
+        width: 58px;
+        height: 58px;
+        transform: none;
+      }
+    }
+    /* Emblem Button inside Inventory (below NO EQUIPPED GEAR) */
+    .emblem-open-btn {
+      font-family: 'Silkscreen', monospace;
+      font-size: clamp(8px, 1vw, 10px);
+      font-weight: 700;
+      color: #fffbe8;
+      background: transparent;
+      border-style: solid;
+      border-width: 5px;
+      border-image: var(--px-btn-primary) 3 fill / 5px / 0 stretch;
+      filter: drop-shadow(0 2px 0 rgba(40, 20, 8, 0.55));
+      padding: 2px 10px;
+      min-height: 26px;
+      margin-top: 2px;
+      cursor: pointer;
+      pointer-events: auto;
+      border-radius: 0;
+      image-rendering: pixelated;
+      text-shadow: 0 1px 0 #4a2610;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.08s steps(2), filter 0.1s ease;
+    }
+
+    .emblem-open-btn:hover {
+      filter: brightness(1.12) drop-shadow(0 3px 0 rgba(40, 20, 8, 0.6));
+      transform: translateY(-1px);
+    }
+
+    .emblem-open-btn:active,
+    .emblem-open-btn.pressed {
+      transform: translateY(2px) scale(0.95);
+      filter: brightness(0.96) drop-shadow(0 1px 0 rgba(40, 20, 8, 0.5));
+    }
+
+    /* Emblems Equipment Modal — Split Dual-Panel Parchment Layout */
+    #overlay-emblems {
+      padding: max(32px, calc(env(safe-area-inset-top) + 26px)) 12px max(66px, calc(env(safe-area-inset-bottom) + 60px));
+      align-items: center;
+      justify-content: center;
+    }
+
+    #overlay-emblems .modal-card {
+      width: min(700px, 94vw);
+      max-height: min(416px, calc(100dvh - 114px));
+    }
+
+    #overlay-emblems .book-spread-pages {
+      grid-template-columns: 0.92fr 1.08fr;
+      max-height: min(406px, calc(100dvh - 120px));
+    }
+
+    #overlay-emblems .book-riveted-panel {
+      border-width: 8px;
+      border-image-width: 8px;
+      padding: 6px 7px;
+    }
+
+    .emblem-equipped-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: min(276px, 50dvh);
+      overflow-y: auto;
+      padding-right: 14px;
+    }
+
+    .emblem-equip-slot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+      padding: 6px 8px;
+      min-height: 54px;
+      background: transparent;
+      border-style: solid;
+      border-width: 4px;
+      border-image: var(--px-card-light) 3 fill / 4px / 0 stretch;
+      text-align: left;
+      image-rendering: pixelated;
+    }
+
+    .emblem-equip-slot.empty {
+      border-image: var(--px-panel-sub) 3 fill / 4px / 0 stretch;
+      justify-content: center;
+      flex-direction: column;
+      gap: 2px;
+      text-align: center;
+      opacity: 0.78;
+    }
+
+    .emblem-equip-info {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .emblem-equip-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .emblem-slot-icon {
+      width: 24px;
+      height: 24px;
+      image-rendering: pixelated;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 0 rgba(30, 16, 6, 0.35));
+    }
+
+    .emblem-slot-name {
+      font-size: 9px;
+      font-weight: 700;
+      color: #4a2610;
+      line-height: 1.15;
+    }
+
+    .emblem-rarity-tag {
+      display: inline-block;
+      font-size: 7px;
+      font-weight: 700;
+      padding: 1px 4px;
+      background: #4a2610;
+      color: #f0f0f0;
+      letter-spacing: 0.3px;
+      clip-path: var(--px-clip-2);
+      width: fit-content;
+    }
+
+    .emblem-owned-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: min(276px, 50dvh);
+      overflow-y: auto;
+      padding-right: 14px;
+    }
+
+    /* Kai the Traveler Trade Modal — Split Dual-Panel Layout with 3-Column Grid */
+    #overlay-traveler-trade {
+      padding: max(46px, calc(env(safe-area-inset-top) + 40px)) 12px max(36px, calc(env(safe-area-inset-bottom) + 30px));
+      align-items: center;
+      justify-content: center;
+    }
+
+    #overlay-traveler-trade .modal-card {
+      width: min(840px, 95vw);
+      max-height: min(460px, calc(100dvh - 88px));
+    }
+
+    #overlay-traveler-trade .book-spread-pages {
+      grid-template-columns: 0.66fr 1.54fr;
+      max-height: min(450px, calc(100dvh - 94px));
+    }
+
+    #overlay-traveler-trade .book-riveted-panel {
+      border-width: 8px;
+      border-image-width: 8px;
+      padding: 6px 8px;
+    }
+
+    .traveler-header-meta-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .traveler-timer-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px;
+      background: #8c4814;
+      color: #fff3d1;
+      font-size: 8px;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: 0.2px;
+      clip-path: var(--px-clip-2);
+      white-space: nowrap;
+    }
+
+    .traveler-timer-badge.urgent {
+      background: #b84232;
+      color: #fff6e0;
+    }
+
+    .traveler-intro-card {
+      padding: 6px 8px;
+      background: transparent;
+      border-style: solid;
+      border-width: 4px;
+      border-image: var(--px-card-light) 3 fill / 4px / 0 stretch;
+      font-size: 8.5px;
+      line-height: 1.4;
+      color: #5c3317;
+      image-rendering: pixelated;
+    }
+
+    .traveler-emblem-box {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 7px;
+      padding: 7px 8px;
+      background: transparent;
+      border-style: solid;
+      border-width: 5px;
+      border-image: var(--px-card-done) 3 fill / 5px / 0 stretch;
+      image-rendering: pixelated;
+    }
+
+    .traveler-trade-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      align-content: start;
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: 100%;
+      overflow-y: auto;
+      padding: 1px 10px 6px 1px;
+    }
+
+    .traveler-trade-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 5px 6px;
+      background: transparent;
+      border-style: solid;
+      border-width: 4px;
+      border-image: var(--px-card-light) 3 fill / 4px / 0 stretch;
+      image-rendering: pixelated;
+      min-width: 0;
+    }
+
+    .traveler-trade-card .px-btn {
+      border-width: 4px;
+      border-image-width: 4px;
+      min-height: 24px;
+      padding: 2px 6px;
+      font-size: 8px;
+    }
+
+    .traveler-trade-card.sold-out {
+      border-image: var(--px-panel-sub) 3 fill / 4px / 0 stretch;
+      opacity: 0.72;
+    }
+
+    .traveler-trade-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .traveler-stock-badge {
+      font-size: 7.5px;
+      font-weight: 700;
+      padding: 1px 5px;
+      background: #3d7d44;
+      color: #f4ffef;
+      clip-path: var(--px-clip-2);
+      white-space: nowrap;
+    }
+
+    .traveler-stock-badge.low {
+      background: #b86a14;
+    }
+
+    .traveler-stock-badge.empty {
+      background: #8c3426;
+      color: #ffe8e0;
+    }
+
+    .traveler-rare-tag {
+      font-size: 7px;
+      font-weight: 700;
+      padding: 1px 4px;
+      background: #8c4814;
+      color: #ffe58a;
+      clip-path: var(--px-clip-2);
+      white-space: nowrap;
+    }
+
+    .traveler-exchange-visual {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 2px 2px;
+      background: rgba(125, 72, 34, 0.08);
+    }
+
+    .traveler-exchange-side {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #4a2610;
+    }
+
+    .traveler-exchange-arrow {
+      font-size: 10px;
+      font-weight: 700;
+      color: #8c4814;
+    }
+
+    .traveler-trade-info {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .traveler-trade-icon {
+      width: 20px;
+      height: 20px;
+      image-rendering: pixelated;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .traveler-trade-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .traveler-trade-title {
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #4a2610;
+      line-height: 1.15;
+      text-align: center;
+    }
+
+    .traveler-trade-cost {
+      font-size: 7.5px;
+      font-weight: 700;
+      color: #7a451c;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .emblem-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 7px;
+      background: transparent;
+      border-style: solid;
+      border-width: 4px;
+      border-image: var(--px-card-light) 3 fill / 4px / 0 stretch;
+      image-rendering: pixelated;
+    }
+
+    .emblem-card-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .emblem-card-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .emblem-card-head {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      font-size: 9px;
+      font-weight: 700;
+      color: #4a2610;
+    }
+
+    .emblem-good {
+      font-size: 8px;
+      font-weight: 700;
+      color: #256b2e;
+      line-height: 1.25;
+    }
+
+    .emblem-bad {
+      font-size: 8px;
+      font-weight: 700;
+      color: #a82e24;
+      line-height: 1.25;
+    }
+
+    .emblem-empty-msg {
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 8.5px;
+      color: #7a451c;
+      line-height: 1.4;
+    }
+
+    /* Glitter Pond Gacha Reward Reveal Panel (Center / Bottom-Center) */
+    #overlay-gacha-reveal {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px 16px max(88px, calc(env(safe-area-inset-bottom) + 84px));
+      background: rgba(16, 12, 8, 0.34);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    #overlay-gacha-reveal.visible {
+      display: flex;
+    }
+
+    .gacha-reveal-card {
+      position: relative;
+      width: min(360px, 92vw);
+      padding: 14px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+      animation: gachaPopIn 0.28s cubic-bezier(0.2, 1.25, 0.4, 1) both;
+    }
+
+    @keyframes gachaPopIn {
+      0% { transform: translateY(16px) scale(0.84); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .gacha-icon-stage {
+      position: relative;
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border-style: solid;
+      border-width: 6px;
+      border-image: var(--px-card-light) 3 fill / 6px / 0 stretch;
+    }
+
+    .gacha-icon-stage img {
+      width: 40px;
+      height: 40px;
+      image-rendering: pixelated;
+      object-fit: contain;
+      z-index: 2;
+      animation: gachaFloat 1.4s ease-in-out infinite;
+    }
+
+    @keyframes gachaFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .gacha-spark {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: #fff7c2;
+      box-shadow: 0 0 0 1px rgba(74, 38, 16, 0.45);
+      pointer-events: none;
+      animation: gachaSparkle 0.9s ease-out infinite;
+    }
+
+    @keyframes gachaSparkle {
+      0% { transform: scale(0.4); opacity: 0; }
+      45% { transform: scale(1.25); opacity: 1; }
+      100% { transform: scale(0.3); opacity: 0; }
+    }
+
+    .gacha-rarity-banner {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 10px;
+      background: #4a2610;
+      clip-path: var(--px-clip-2);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .gacha-item-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #4a2610;
+    }
+
+    .gacha-dismiss-hint {
+      font-size: 8px;
+      color: #7a451c;
+      margin-top: 2px;
+    }
+
+    @media (max-height: 450px) {
+      #overlay-gacha-reveal {
+        padding-bottom: max(56px, calc(env(safe-area-inset-bottom) + 52px));
+      }
+      .gacha-reveal-card {
+        padding: 10px 14px 8px;
+        gap: 4px;
+      }
+      #overlay-emblems {
+        padding: max(14px, calc(env(safe-area-inset-top) + 10px)) 10px max(48px, calc(env(safe-area-inset-bottom) + 44px));
+      }
+      #overlay-traveler-trade {
+        padding: max(36px, calc(env(safe-area-inset-top) + 30px)) 10px max(22px, calc(env(safe-area-inset-bottom) + 18px));
+      }
+      #overlay-emblems .modal-card {
+        width: min(780px, 96vw);
+        max-height: calc(100dvh - 68px);
+      }
+      #overlay-traveler-trade .modal-card {
+        width: min(780px, 96vw);
+        max-height: calc(100dvh - 60px);
+      }
+      #overlay-emblems .book-spread-pages {
+        column-gap: 8px;
+        max-height: calc(100dvh - 72px);
+      }
+      #overlay-traveler-trade .book-spread-pages {
+        column-gap: 8px;
+        max-height: calc(100dvh - 64px);
+      }
+      #overlay-traveler-trade .book-page-col {
+        padding: 5px 7px;
+        gap: 4px;
+      }
+      #overlay-traveler-trade .book-riveted-panel {
+        border-width: 6px;
+        border-image-width: 6px;
+        padding: 4px 6px;
+        gap: 4px;
+      }
+      .traveler-intro-card {
+        padding: 4px 6px;
+        font-size: 7.5px;
+        line-height: 1.3;
+      }
+      .traveler-emblem-box {
+        padding: 5px 6px;
+        gap: 4px;
+      }
+      #btn-traveler-convert-emblems {
+        min-height: 24px !important;
+        padding: 2px 8px !important;
+        font-size: 8px !important;
+      }
+      .emblem-equip-slot {
+        min-height: 44px;
+        padding: 4px 6px;
+      }
+      .emblem-slot-icon {
+        width: 18px;
+        height: 18px;
+      }
+      .emblem-equipped-grid,
+      .emblem-owned-list {
+        max-height: calc(100dvh - 156px);
+      }
+      .traveler-trade-list {
+        max-height: 100%;
+        gap: 4px;
+        padding: 1px 10px 4px 1px;
+      }
+      .traveler-trade-card {
+        padding: 3px 5px;
+        gap: 2px;
+      }
+      .traveler-trade-icon {
+        width: 16px;
+        height: 16px;
+      }
+      .traveler-trade-card .px-btn {
+        min-height: 21px;
+        padding: 1px 4px;
+        font-size: 7.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <!-- Non-Dismissible Portrait -> Landscape Prompt -->
+  <div id="overlay-landscape">
+    <div class="pixel-panel landscape-card">
+      <div class="rotate-device-icon" aria-hidden="true">
+        <svg viewBox="0 0 18 18" shape-rendering="crispEdges">
+          <!-- Rounded-pixelated outer dark brown phone body -->
+          <path d="M5 1h8v1h1v1h1v12h-1v1h-1v1H5v-1H4v-1H3V3h1V2h1V1z" fill="#4a2610" />
+          <!-- Warm wood bezel with matching rounded-pixelated inner corners -->
+          <path d="M5 2h8v1h1v12h-1v1H5v-1H4V3h1V2z" fill="#7d4822" />
+          <!-- Speaker notch -->
+          <rect x="7" y="2" width="4" height="1" fill="#4a2610" />
+          <!-- Rounded-pixelated green game screen -->
+          <path d="M6 4h6v1h1v8h-1v1H6v-1H5V5h1V4z" fill="#5da844" />
+          <!-- Screen glossy pixel highlight -->
+          <rect x="6" y="5" width="2" height="2" fill="#9de06b" />
+          <rect x="8" y="5" width="1" height="1" fill="#c8f79c" />
+          <!-- Cream home indicator bar -->
+          <rect x="7" y="15" width="4" height="1" fill="#fde4c2" />
+        </svg>
+      </div>
+      <div class="modal-title" style="font-size:15px;">ROTATE TO LANDSCAPE</div>
+      <div class="menu-tagline" style="font-size:10px;">
+        Turn your device sideways or tap below to enter <strong>Fullscreen Landscape</strong>.
+      </div>
+      <button id="btn-enter-landscape" class="px-btn primary" type="button" style="width:100%;font-size:10px;min-height:44px;padding:9px 12px;">
+        <svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+          <path d="M1 1h4v2H3v2H1V1zm6 0h4v4H9V3H7V1zM1 7h2v2h2v2H1V7zm8 2V7h2v4H7V9h2z" fill="#fffbe8" />
+        </svg>
+        <span>ENTER FULLSCREEN LANDSCAPE</span>
+      </button>
+      <div id="landscape-lock-note" class="day-phase">No auto-rotate needed! Closes automatically in landscape.</div>
+    </div>
+  </div>
+
+  <!-- Crisp In-World NPC Nameplates (Robu & Kai) -->
+  <div id="npc-nameplates-layer" aria-hidden="true">
+    <div id="npc-name-robu" class="npc-nameplate">Robu</div>
+    <div id="npc-name-kai" class="npc-nameplate">Kai</div>
+  </div>
+
+  <!-- Crisp Pixel-Aligned NPC Dialog Bubble (DOM overlay synced to NPC world position) -->
+  <div id="npc-dialog-bubble" role="status" aria-live="polite">
+    <span id="npc-dialog-text"></span>
+    <svg id="npc-dialog-tail" viewBox="0 0 14 10" shape-rendering="crispEdges" aria-hidden="true">
+      <path d="M1 0h12v3h-2v2H9v2H8v2H6V7H5V5H3V3H1V0z" fill="#4a2610" />
+      <path d="M3 0h8v2H9v2H8v2H6V4H5V2H3V0z" fill="#fff6e0" />
+    </svg>
+  </div>
+
+  <!-- Crisp Pixel-Aligned In-World Signpost & Arrow Signpost Bubble (DOM overlay, regular weight Silkscreen) -->
+  <div id="sign-bubble" role="status" aria-live="polite">
+    <div id="sign-bubble-content"></div>
+    <svg id="sign-bubble-tail" viewBox="0 0 14 10" shape-rendering="crispEdges" aria-hidden="true">
+      <path id="sign-tail-border" d="M1 0h12v3h-2v2H9v2H8v2H6V7H5V5H3V3H1V0z" fill="#d4a259" />
+      <path id="sign-tail-fill" d="M3 0h8v2H9v2H8v2H6V4H5V2H3V0z" fill="#2b1a10" />
+    </svg>
+  </div>
+
+  <!-- In-Game HUD -->
+  <div id="ui-root" class="hidden">
+    <div class="hud-top">
+      <div class="hud-left-col">
+        <div class="pixel-panel stats-card">
+          <div class="stat-row">
+            <span class="stat-label">LAMP</span>
+            <div class="stat-bar"><div id="bar-lantern" class="stat-fill" style="width:100%;background:#f5c842;"></div></div>
+            <span id="val-lantern" class="stat-val">100</span>
+          </div>
+          <div class="stat-row">
+            <span id="label-level" class="stat-label" style="color:#2b6b28;">LV 1</span>
+            <div class="stat-bar"><div id="bar-exp" class="stat-fill" style="width:0%;background:#5da844;"></div></div>
+            <span id="val-exp" class="stat-val" style="width:36px;">0/20</span>
+          </div>
+        </div>
+        <div class="region-pill">
+          <span id="hud-region">GRID 5/15: SUNLIT CLEARING</span>
+          <span id="badge-torch" class="badge-chip badge-torch">TORCH</span>
+          <span id="badge-dev" class="badge-chip badge-dev">DEV</span>
+        </div>
+        <div class="hud-weather-stack">
+          <div id="banner-heatwave" class="weather-status-text weather-heatwave">SUMMER HEATWAVE! Harvest Shade Plants &amp; Drink Water</div>
+          <div id="banner-fall-winds" class="weather-status-text weather-fall-winds">FALL WINDS! Crisp autumn gusts sweep the wilds</div>
+          <div id="banner-night" class="weather-status-text weather-night">SPIRITS STIR IN THE MIST — Use Spirit Lantern (Q)</div>
+        </div>
+      </div>
+
+      <div class="hud-center-banners"></div>
+
+      <div class="hud-right">
+        <div id="hud-day-card" class="pixel-panel day-card">
+          <div class="day-title-row">
+            <span id="hud-time-speed-badge" class="time-speed-badge">3X</span>
+            <div id="hud-day" class="day-title">DAY 1</div>
+          </div>
+          <div id="hud-phase" class="day-phase">MORNING</div>
+          <div id="hud-score" class="day-phase">SCORE 0</div>
+          <div class="hud-coins-row"><img id="img-hud-coin" alt="Coins"><span id="hud-coins">0 G</span></div>
+        </div>
+        <div class="hud-right-btns">
+          <button id="btn-hud-book" class="rpg-mini-btn" type="button" title="Collections Index (B)" style="position:relative;">
+            <img id="img-hud-book" alt="Collections">
+            <span id="hud-book-dot" class="book-red-dot"></span>
+          </button>
+          <button id="btn-hud-settings" class="rpg-mini-btn" type="button" title="Settings">
+            <img id="img-hud-settings" alt="Settings">
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pixelated Virtual Analog Stick (Bottom-Left) -->
+    <div id="pixel-analog" class="pixel-analog" aria-label="Movement Analog Stick">
+      <div class="pixel-analog-base">
+        <svg viewBox="0 0 26 26" shape-rendering="crispEdges" aria-hidden="true">
+          <!-- Outer dark brown pixel octagon -->
+          <path d="M8 0h10v1h3v1h2v1h1v2h1v3h1v10h-1v3h-1v2h-1v1h-2v1h-3v1H8v-1H5v-1H3v-1H2v-2H1v-3H0V8h1V5h1V3h1V2h2V1h3V0z" fill="#4a2610" />
+          <!-- Warm wood rim -->
+          <path d="M8 1h10v1h3v1h1v1h1v1h1v3h1v10h-1v3h-1v1h-1v1h-1v1h-3v1H8v-1H5v-1H4v-1H3v-1H2v-3H1V8h1V5h1V4h1V3h1V2h3V1z" fill="#7d4822" />
+          <!-- Parchment highlight bevel -->
+          <path d="M8 2h10v1h2v1h2v2h1v2h1v10h-1v2h-1v2h-2v1h-2v1H8v-1H6v-1H4v-2H3v-2H2V8h1V6h1V4h2V3h2V2z" fill="#fde4c2" />
+          <!-- Inner parchment face -->
+          <path d="M9 3h8v1h2v1h2v2h1v2h1v8h-1v2h-1v2h-2v1h-2v1H9v-1H7v-1H5v-2H4v-2H3V9h1V7h1V5h2V4h2V3z" fill="#ecc093" />
+          <!-- Recessed center well -->
+          <path d="M10 6h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1h-6v-1H8v-1H7v-2H6v-6h1V8h1V7h2V6z" fill="#d9a573" />
+          <!-- Pixel cardinal arrows -->
+          <path d="M12 4h2v1h-2zM11 5h4v1h-4z" fill="#7a451c" />
+          <path d="M11 20h4v1h-4zM12 21h2v1h-2z" fill="#7a451c" />
+          <path d="M4 12h1v2H4zM5 11h1v4H5z" fill="#7a451c" />
+          <path d="M21 12h1v2h-1zM20 11h1v4h-1z" fill="#7a451c" />
+        </svg>
+        <div id="pixel-analog-knob" class="pixel-analog-knob">
+          <svg viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true">
+            <path d="M4 0h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1H4v-1H2v-1H1v-2H0V4h1V2h1V1h2V0z" fill="#4a2610" />
+            <path d="M4 1h6v1h2v2h1v6h-1v2h-2v1H4v-1H2v-2H1V4h1V2h2V1z" fill="#c97a26" />
+            <path d="M4 2h6v1h1v1H3V3h1V2z" fill="#ffe294" />
+            <path d="M3 10h8v1h-1v1H4v-1H3v-1z" fill="#8c4814" />
+            <rect x="5" y="5" width="4" height="4" fill="#f5b85c" />
+            <rect x="6" y="6" width="2" height="2" fill="#fff3cc" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- RPG-Styled Action Button Cluster -->
+    <div id="rpg-action-cluster" class="rpg-action-cluster">
+      <button id="btn-rpg-rotate" class="rpg-btn rpg-rotate hidden" type="button" title="Rotate Fence (R)">
+        <svg class="rpg-rotate-svg" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <path d="M5 2h6v1h2v2h1v3h-2V5h-1V4H5v1H4v2H2V5h1V3h2V2z" fill="#4a2610" />
+          <path d="M11 2h2v4h-4V4h2V2z" fill="#4a2610" />
+          <path d="M5 3h6v1h1v1h1v2h-1V5h-1V4H5v1H4v1H3V5h1V4h1V3z" fill="#c97a26" />
+          <path d="M11 3h1v2h-2V4h1V3z" fill="#f7c36a" />
+          <path d="M2 8h2v3h1v1h6v-1h1V9h2v2h-1v2h-2v1H5v-1H3v-2H2V8z" fill="#4a2610" />
+          <path d="M3 10h4v2H5v2H3v-4z" fill="#4a2610" />
+          <path d="M3 9h1v2h1v1h6v-1h1v-1h1v1h-1v1h-1v1H5v-1H4v-1H3V9z" fill="#c97a26" />
+          <path d="M4 11h2v1H5v1H4v-2z" fill="#f7c36a" />
+        </svg>
+        <span class="rpg-btn-label">ROTATE</span>
+      </button>
+      <button id="btn-rpg-bag" class="rpg-btn rpg-bag" type="button" title="Inventory (I)">
+        <img id="img-rpg-bag" class="rpg-btn-icon" alt="Bag">
+        <span class="rpg-btn-label">BAG</span>
+      </button>
+      <button id="btn-rpg-craft" class="rpg-btn" type="button" title="Craft (E)">
+        <img id="img-rpg-craft" class="rpg-btn-icon" alt="Craft">
+        <span class="rpg-btn-label">CRAFT</span>
+      </button>
+      <button id="btn-rpg-lamp" class="rpg-btn rpg-lamp" type="button" title="Lantern Pulse (Q)">
+        <img id="img-rpg-lamp" class="rpg-btn-icon" alt="Lamp">
+        <span class="rpg-btn-label">LAMP</span>
+      </button>
+      <button id="btn-rpg-act" class="rpg-btn" type="button" title="Eat Food / Use Object (F)">
+        <img id="img-rpg-act" class="rpg-btn-icon" alt="Eat">
+        <span id="label-rpg-act" class="rpg-btn-label">EAT</span>
+      </button>
+      <button id="btn-rpg-use" class="rpg-btn rpg-primary" type="button" title="Attack / Use Tool (Space)">
+        <img id="img-rpg-use" class="rpg-btn-icon" alt="Attack">
+        <span id="label-rpg-use" class="rpg-btn-label">ATTACK</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Persistent Bottom Hotbar + Vitals Bars Above It + Auto-Hiding Item Text Above Bars -->
+  <div id="hud-bottom-bar" class="hidden">
+    <div id="slot-name-tag" class="slot-name-tag">Magic Wand</div>
+    <div id="hud-vitals-row" class="hud-vitals-row">
+      <div id="hud-vitals-bar" class="pixel-panel hud-vitals-bar">
+        <div class="stat-row">
+          <span class="stat-label" style="color:#a82a2a;">HP</span>
+          <div class="stat-bar"><div id="bar-hp" class="stat-fill" style="width:100%;background:#d94848;"></div></div>
+          <span id="val-hp" class="stat-val" style="width:36px;">100</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label" style="color:#9e5314;">FOOD</span>
+          <div class="stat-bar"><div id="bar-hunger" class="stat-fill" style="width:100%;background:#e39b42;"></div></div>
+          <span id="val-hunger" class="stat-val">100</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label" style="color:#1e6699;">H2O</span>
+          <div class="stat-bar"><div id="bar-thirst" class="stat-fill" style="width:100%;background:#46a8db;"></div></div>
+          <span id="val-thirst" class="stat-val">100</span>
+        </div>
+      </div>
+      <button id="btn-expand-hotbar" class="hud-expand-hotbar-btn hidden" type="button" title="Show Hotbar (9)" aria-label="Show Hotbar">
+        <svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+          <path d="M5 3h2v1h1v1h1v1h1v2H8V7H7V6H5v1H4v1H2V6h1V5h1V4h1V3z" fill="#4a2610" />
+          <path d="M5 4h2v1h1v1h1v1H8V6H7V5H5v1H4v1H3V6h1V5h1V4z" fill="#fffbe8" />
+        </svg>
+      </button>
+    </div>
+    <div id="hotbar" class="pixel-panel hotbar"></div>
+    <div id="context-hint" class="context-hint">WASD Move | Space Attack/Tool | F Eat/Use | E Craft | I Bag | Q Lamp</div>
+  </div>
+
+  <!-- Left-Aligned Cozy Main Menu (Unified Parchment Theme) -->
+  <div id="overlay-title" class="overlay-backdrop visible">
+    <div class="pixel-panel main-menu-panel">
+      <div class="menu-brand-row">
+        <div id="menu-mascot-frame" class="menu-mascot-frame">
+          <img id="menu-mascot-img" class="menu-mascot-img" alt="Rabbit Explorer">
+        </div>
+        <div>
+          <div class="title-logo">BUNN ADVENTURE</div>
+          <div id="title-best" class="day-phase">BEST: DAY 1 | SCORE 0</div>
+        </div>
+      </div>
+      <div class="menu-tagline">
+        Explore woodland &amp; northern grids, build &amp; furnish your Cozy House, cook hearty meals, and survive night spirits.
+      </div>
+      <div class="menu-btn-stack">
+        <button id="btn-continue" class="px-btn continue-btn hidden" type="button">
+          <svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+            <path d="M2 1h2v1h2v1h2v1h1v2H8v1H6v1H4v1H2V1z" fill="#f4ffef" />
+          </svg>
+          <span>CONTINUE</span>
+        </button>
+        <button id="btn-play" class="px-btn primary" type="button">
+          <svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+            <path d="M4 1h2v2h3v2H7v1h1v3H6V7H4v2H2V6h1V5H1V3h3V1z" fill="#fffbe8" />
+          </svg>
+          <span>START GAME</span>
+        </button>
+        <button id="btn-menu-settings" class="px-btn" type="button">
+          <svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+            <path d="M4 1h2v1h1V1h1v2h1v1h1v2H9v1H8v2H7V8H6v1H4V8H3v1H2V7H1V6H0V4h1V3h1V1h1v1h1V1zm0 3v2h2V4H4z" fill="#fffbe8" />
+          </svg>
+          <span>SETTINGS</span>
+        </button>
+      </div>
+    </div>
+
+    <img id="menu-corner-logo" src="assets/sprites/menu_logo.png" alt="lildavegoth GitHub" role="link" tabindex="0" title="Open lildavegoth on GitHub">
+
+    <div id="menu-tip-toast" class="pixel-panel menu-tip-toast">
+      <div class="menu-tip-content">
+        <span class="menu-tip-badge">TIP</span>
+        <span class="menu-tip-text">Turn off Browser Dark Theme for the best experience!</span>
+      </div>
+      <button id="btn-dismiss-menu-tip" class="menu-tip-close" type="button" aria-label="Dismiss tip">X</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="overlay-settings" class="overlay-backdrop" style="z-index: 80;">
+    <div class="pixel-panel modal-card" style="width: min(460px, 94vw); max-height: 88dvh;">
+      <button id="btn-close-settings" class="pixel-close-btn" type="button" aria-label="Close Settings" title="Close (Esc)">X</button>
+      <div class="modal-header">
+        <div id="settings-modal-title" class="modal-title">SETTINGS</div>
+      </div>
+      <div class="book-riveted-panel">
+        <div class="settings-body">
+          <div class="settings-row">
+            <span>MUSIC</span>
+            <button id="btn-toggle-music" class="px-btn toggle-on" type="button">ON</button>
+          </div>
+          <div class="settings-row">
+            <span>SOUND EFFECTS (SFX)</span>
+            <button id="btn-toggle-sfx" class="px-btn toggle-on" type="button">ON</button>
+          </div>
+
+          <!-- Graphics Settings Section -->
+          <div class="dev-section" style="border-color:#7d4822;">
+            <div class="dev-title" style="color:#4a2610;">GRAPHICS</div>
+            <div class="settings-row">
+              <span>GRAPHIC QUALITY</span>
+              <button id="btn-graphics-quality" class="px-btn toggle-on" type="button">HIGH</button>
+            </div>
+            <div class="settings-row">
+              <span>NO CHARACTER SHADOW</span>
+              <button id="btn-graphics-no-shadow" class="px-btn toggle-off" type="button">OFF</button>
+            </div>
+            <div class="settings-row">
+              <span>OUTLINE INDICATOR</span>
+              <button id="btn-graphics-outline-indicator" class="px-btn toggle-off" type="button">OFF</button>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <span>ADJUST CONTROLS</span>
+            <button id="btn-adjust-controls" class="px-btn" type="button">ADJUST</button>
+          </div>
+          <div class="settings-row">
+            <span>CREDITS &amp; ASSETS</span>
+            <button id="btn-open-credits" class="px-btn" type="button">CREDITS</button>
+          </div>
+          <div class="settings-row" style="flex-direction:column;align-items:center;gap:8px;">
+            <span style="width:100%;text-align:center;">BACKUP</span>
+            <div style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;width:100%;">
+              <button id="btn-save-backup" class="px-btn primary" type="button">SAVE BACKUP</button>
+              <button id="btn-restore-backup" class="px-btn continue-btn" type="button">RESTORE BACKUP</button>
+              <input id="input-restore-backup" type="file" accept=".json,application/json" style="display:none;">
+            </div>
+            <div id="backup-status-msg" class="backup-status-msg" role="status" aria-live="polite"></div>
+          </div>
+          <div class="settings-row" style="flex-wrap:wrap;">
+            <span>SAVE DATA</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button id="btn-reset-data" class="px-btn danger" type="button">RESET DATA</button>
+              <button id="btn-reset-confirm" class="px-btn danger hidden" type="button">CONFIRM RESET?</button>
+              <button id="btn-reset-cancel" class="px-btn hidden" type="button">CANCEL</button>
+            </div>
+          </div>
+
+          <!-- Developer Settings Section (hidden until unlocked via 6 secret taps on Settings title) -->
+          <div id="dev-mode-section" class="dev-section hidden">
+            <div class="dev-title" style="margin-bottom:2px;">DEVELOPER SETTINGS</div>
+            <div id="dev-controls-box" class="hidden" style="display:flex;flex-direction:column;gap:6px;">
+              <div class="settings-row">
+                <span>GOD MODE (Invincible)</span>
+                <button id="btn-dev-god" class="px-btn toggle-off" type="button">OFF</button>
+              </div>
+              <div class="settings-row">
+                <span>IGNORED BY MONSTERS</span>
+                <button id="btn-dev-ignore" class="px-btn toggle-off" type="button">OFF</button>
+              </div>
+              <div class="settings-row">
+                <span>FLY (Over Obstacles &amp; Water)</span>
+                <button id="btn-dev-fly" class="px-btn toggle-off" type="button">OFF</button>
+              </div>
+              <div class="settings-row">
+                <span>FREE CRAFTING (No Resource Cost)</span>
+                <button id="btn-dev-free-craft" class="px-btn toggle-off" type="button">OFF</button>
+              </div>
+              <div class="settings-row">
+                <span>INFINITE FADE COINS (Slot 8)</span>
+                <button id="btn-dev-infinite-fade-coins" class="px-btn toggle-off" type="button">OFF</button>
+              </div>
+              <div class="settings-row">
+                <span>TIME SPEED (Tap Day Box: 3x)</span>
+                <button id="btn-dev-time-speed" class="px-btn toggle-off" type="button">OFF</button>
+              </div>
+              <div class="settings-row">
+                <span>ALWAYS DAY (Lock Daylight)</span>
+                <button id="btn-dev-always-day" class="px-btn toggle-off" type="button">OFF</button>
+              </div>
+              <div class="settings-row">
+                <span>SPAWN KAI (In Front)</span>
+                <button id="btn-dev-spawn-traveler" class="px-btn continue-btn" type="button">SPAWN</button>
+              </div>
+              <div class="settings-row">
+                <span>DEV LOGGING</span>
+                <button id="btn-dev-logging" class="px-btn toggle-on" type="button">ON</button>
+              </div>
+            </div>
+          </div>
+
+          <button id="btn-back-menu" class="px-btn hidden" type="button" style="width:100%;">SAVE &amp; RETURN TO MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Toast Notification for Developer Settings Activation -->
+  <div id="dev-toast" class="pixel-panel dev-toast" role="status" aria-live="polite"></div>
+
+  <!-- Inventory / Equipment / Chest Item Name Tooltip (auto-hides after 5s) -->
+  <div id="inv-item-tooltip" role="tooltip" aria-live="polite"></div>
+
+  <!-- Credits Modal -->
+  <div id="overlay-credits" class="overlay-backdrop" style="z-index: 88;">
+    <div class="pixel-panel qty-card" style="width: min(440px, 94vw); gap: 10px;">
+      <button id="btn-close-credits" class="pixel-close-btn" type="button" aria-label="Close Credits" title="Close (Esc)">X</button>
+      <div class="modal-header" style="width:100%;">
+        <div class="modal-title">BUNN ADVENTURE - CREDITS</div>
+      </div>
+      <div class="credits-card-item">
+        <div class="day-title" style="font-size:11px;">CREATOR / SNS</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;">
+          <span style="font-size:12px;color:#4a2610;font-weight:700;min-width:0;">lildavegoth</span>
+          <button id="btn-credit-creator" class="px-btn" type="button" style="min-height:32px;min-width:106px;padding:5px 10px;font-size:10px;flex-shrink:0;white-space:nowrap;">OPEN LINK</button>
+        </div>
+      </div>
+      <div class="credits-card-item">
+        <div class="day-title" style="font-size:11px;">SPRITE &amp; TILE ASSETS</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;">
+          <span style="font-size:12px;color:#4a2610;font-weight:700;min-width:0;">Little Dreamyland by Starmixu &amp; Utaskuas</span>
+          <button id="btn-credit-assets" class="px-btn" type="button" style="min-height:32px;min-width:106px;padding:5px 10px;font-size:10px;flex-shrink:0;white-space:nowrap;">OPEN LINK</button>
+        </div>
+      </div>
+      <div class="credits-card-item">
+        <div class="day-title" style="font-size:11px;">THE ENGINE &amp; PROGRAMMER</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;">
+          <span style="font-size:12px;color:#4a2610;font-weight:700;min-width:0;">Pillowfort</span>
+          <button id="btn-credit-pillowfort" class="px-btn" type="button" style="min-height:32px;min-width:106px;padding:5px 10px;font-size:10px;flex-shrink:0;white-space:nowrap;">OPEN LINK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings > Adjust Controls Overlay (Analog Repositioning, Left Half Only) -->
+  <div id="overlay-adjust-controls">
+    <div class="adjust-left-zone" aria-hidden="true"></div>
+    <div class="adjust-zone-tag">ANALOG ZONE (LEFT SIDE ONLY)</div>
+
+    <div id="adjust-analog-handle" class="adjust-analog-handle" role="slider" aria-label="Drag Analog Stick Position">
+      <div class="pixel-analog-base">
+        <svg viewBox="0 0 26 26" shape-rendering="crispEdges" aria-hidden="true">
+          <path d="M8 0h10v1h3v1h2v1h1v2h1v3h1v10h-1v3h-1v2h-1v1h-2v1h-3v1H8v-1H5v-1H3v-1H2v-2H1v-3H0V8h1V5h1V3h1V2h2V1h3V0z" fill="#4a2610" />
+          <path d="M8 1h10v1h3v1h1v1h1v1h1v3h1v10h-1v3h-1v1h-1v1h-1v1h-3v1H8v-1H5v-1H4v-1H3v-1H2v-3H1V8h1V5h1V4h1V3h1V2h3V1z" fill="#7d4822" />
+          <path d="M8 2h10v1h2v1h2v2h1v2h1v10h-1v2h-1v2h-2v1h-2v1H8v-1H6v-1H4v-2H3v-2H2V8h1V6h1V4h2V3h2V2z" fill="#fde4c2" />
+          <path d="M9 3h8v1h2v1h2v2h1v2h1v8h-1v2h-1v2h-2v1h-2v1H9v-1H7v-1H5v-2H4v-2H3V9h1V7h1V5h2V4h2V3z" fill="#ecc093" />
+          <path d="M10 6h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1h-6v-1H8v-1H7v-2H6v-6h1V8h1V7h2V6z" fill="#d9a573" />
+          <path d="M12 4h2v1h-2zM11 5h4v1h-4z" fill="#7a451c" />
+          <path d="M11 20h4v1h-4zM12 21h2v1h-2z" fill="#7a451c" />
+          <path d="M4 12h1v2H4zM5 11h1v4H5z" fill="#7a451c" />
+          <path d="M21 12h1v2h-1zM20 11h1v4h-1z" fill="#7a451c" />
+        </svg>
+        <div class="pixel-analog-knob">
+          <svg viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true">
+            <path d="M4 0h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1H4v-1H2v-1H1v-2H0V4h1V2h1V1h2V0z" fill="#4a2610" />
+            <path d="M4 1h6v1h2v2h1v6h-1v2h-2v1H4v-1H2v-2H1V4h1V2h2V1z" fill="#c97a26" />
+            <path d="M4 2h6v1h1v1H3V3h1V2z" fill="#ffe294" />
+            <path d="M3 10h8v1h-1v1H4v-1H3v-1z" fill="#8c4814" />
+            <rect x="5" y="5" width="4" height="4" fill="#f5b85c" />
+            <rect x="6" y="6" width="2" height="2" fill="#fff3cc" />
+          </svg>
+        </div>
+      </div>
+      <div class="adjust-drag-badge">DRAG ANALOG</div>
+    </div>
+
+    <div class="pixel-panel adjust-controls-card">
+      <button id="btn-close-adjust-controls" class="pixel-close-btn" type="button" aria-label="Close Adjust Controls" title="Cancel (Esc)">X</button>
+      <div class="modal-title" style="font-size:13px;">ADJUST CONTROLS</div>
+      <div class="adjust-controls-hint">
+        Drag the Analog stick anywhere on the <strong>left side</strong> of the screen.
+      </div>
+      <div id="adjust-controls-status" class="adjust-controls-status">POSITION: DEFAULT</div>
+      <div class="adjust-controls-actions">
+        <button id="btn-save-adjust-controls" class="px-btn continue-btn" type="button" style="min-height:36px;padding:7px 14px;font-size:11px;">SAVE POSITION</button>
+        <button id="btn-reset-adjust-controls" class="px-btn" type="button" style="min-height:34px;padding:6px 12px;font-size:10px;">RESET DEFAULT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inventory & Equipment Modal -->
+  <div id="overlay-inventory" class="overlay-backdrop overlay-above-hotbar">
+    <div class="modal-card">
+      <button id="btn-close-inventory" class="pixel-close-btn" type="button" aria-label="Close Inventory" title="Close (I / Esc)">X</button>
+      <div class="book-spread-pages">
+        <!-- Left Page: Inventory Grid -->
+        <div class="book-page-col">
+          <div class="book-page-header">
+            <span class="book-page-title">INVENTORY</span>
+            <span id="inv-cap-badge" class="book-page-meta">24 SLOTS</span>
+          </div>
+          <div class="book-riveted-panel">
+            <div id="inv-grid" class="inv-grid"></div>
+            <div id="inv-pagination-bar" class="inv-pagination-bar">
+              <button id="btn-inv-prev" class="inv-page-btn" type="button">&lt; PREV</button>
+              <span id="inv-page-label" class="inv-page-label">PAGE 1/2</span>
+              <button id="btn-inv-next" class="inv-page-btn" type="button">NEXT &gt;</button>
+            </div>
+          </div>
+          <div class="book-footer-hint">Drag or Double-Tap • Hold for Qty</div>
+        </div>
+        <!-- Right Page: Explorer & Equipment -->
+        <div class="book-page-col">
+          <div class="book-page-header">
+            <span class="book-page-title">EXPLORER</span>
+            <span id="inv-torch-pill" class="torch-status-pill">NO TORCH</span>
+          </div>
+          <div class="book-riveted-panel">
+            <div class="equip-layout">
+              <div class="equip-col">
+                <div class="equip-slot-wrap">
+                  <div id="equip-slot-head" class="item-slot" data-container="equip" data-slot="head"></div>
+                  <span class="equip-label">HEAD</span>
+                </div>
+                <div class="equip-slot-wrap">
+                  <div id="equip-slot-body" class="item-slot" data-container="equip" data-slot="body"></div>
+                  <span class="equip-label">BODY</span>
+                </div>
+                <div class="equip-slot-wrap">
+                  <div id="equip-slot-bottom" class="item-slot" data-container="equip" data-slot="bottom"></div>
+                  <span class="equip-label">BOTTOM</span>
+                </div>
+              </div>
+              <div class="char-preview-box">
+                <img id="char-preview-img" class="char-preview-img" alt="Explorer Preview">
+                <div id="char-level-badge" class="day-phase" style="font-weight:700;">LV 1 • EXP 0/20</div>
+                <div id="char-bonus-list" class="char-bonus-list">NO EQUIPPED GEAR</div>
+                <button id="btn-open-emblems" class="emblem-open-btn" type="button">EMBLEM</button>
+              </div>
+              <div class="equip-col">
+                <div class="equip-slot-wrap">
+                  <div id="equip-slot-shoes" class="item-slot" data-container="equip" data-slot="shoes"></div>
+                  <span class="equip-label">SHOES</span>
+                </div>
+                <div class="equip-slot-wrap">
+                  <div id="equip-slot-extra" class="item-slot" data-container="equip" data-slot="extra"></div>
+                  <span class="equip-label">EXTRA</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Emblems Equipment Modal (Split Dual-Panel Parchment Layout) -->
+  <div id="overlay-emblems" class="overlay-backdrop overlay-above-hotbar dual-panel-modal" style="z-index: 84;">
+    <div class="modal-card">
+      <button id="btn-close-emblems" class="pixel-close-btn" type="button" aria-label="Close Emblems" title="Back to Inventory (Esc)">X</button>
+      <div class="book-spread-pages">
+        <!-- Left Panel: Equipped Emblems -->
+        <div class="book-page-col">
+          <div class="book-page-header">
+            <span class="book-page-title">EQUIPPED</span>
+            <span id="emblem-equipped-count" class="book-page-meta">0/3 EQUIPPED</span>
+          </div>
+          <div class="book-riveted-panel">
+            <div id="emblem-equipped-grid" class="emblem-equipped-grid"></div>
+          </div>
+          <div class="book-footer-hint">Destroy an equipped Emblem to free a slot</div>
+        </div>
+        <!-- Right Panel: Owned Emblems -->
+        <div class="book-page-col">
+          <div class="book-page-header">
+            <span class="book-page-title">OWNED EMBLEMS</span>
+            <span id="emblem-owned-count" class="book-page-meta">0 IN BAG</span>
+          </div>
+          <div class="book-riveted-panel">
+            <div id="emblem-owned-list" class="emblem-owned-list"></div>
+          </div>
+          <div class="book-footer-hint">Toss Fade Coins at Glitter Pond to roll Emblems</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chest Storage Modal (Unified Two-Grid Parchment Layout: Inventory LEFT, Chest RIGHT) -->
+  <div id="overlay-chest" class="overlay-backdrop overlay-above-hotbar">
+    <div class="modal-card">
+      <button id="btn-close-chest" class="pixel-close-btn" type="button" aria-label="Close Chest" title="Close (Esc)">X</button>
+      <div class="book-spread-pages">
+        <!-- Left Grid: Your Inventory -->
+        <div class="book-page-col">
+          <div class="book-page-header">
+            <span class="book-page-title">INVENTORY</span>
+            <span id="chest-inv-cap" class="book-page-meta">24 SLOTS</span>
+          </div>
+          <div class="book-riveted-panel">
+            <div id="chest-inv-grid" class="inv-grid"></div>
+            <div id="chest-inv-pagination-bar" class="inv-pagination-bar">
+              <button id="btn-chest-inv-prev" class="inv-page-btn" type="button">&lt; PREV</button>
+              <span id="chest-inv-page-label" class="inv-page-label">PAGE 1/2</span>
+              <button id="btn-chest-inv-next" class="inv-page-btn" type="button">NEXT &gt;</button>
+            </div>
+          </div>
+          <div class="book-footer-hint">Drag or Double-Tap • Hold for Qty</div>
+        </div>
+        <!-- Right Grid: Wooden Chest / Bigger Chest Storage -->
+        <div class="book-page-col">
+          <div class="book-page-header">
+            <span id="chest-title" class="book-page-title">CHEST</span>
+            <span id="chest-cap-badge" class="book-page-meta">18 SLOTS</span>
+          </div>
+          <div class="book-riveted-panel">
+            <div id="chest-grid" class="chest-grid-panel"></div>
+            <div id="chest-pagination-bar" class="inv-pagination-bar">
+              <button id="btn-chest-prev" class="inv-page-btn" type="button">&lt; PREV</button>
+              <span id="chest-page-label" class="inv-page-label">PAGE 1/2</span>
+              <button id="btn-chest-next" class="inv-page-btn" type="button">NEXT &gt;</button>
+            </div>
+          </div>
+          <div class="book-footer-hint">Hold item for - / + amount</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulletin Board Daily Quests Modal -->
+  <div id="overlay-bulletin" class="overlay-backdrop overlay-above-hotbar" style="z-index: 78;">
+    <div class="pixel-panel modal-card" style="width: min(560px, 94vw);">
+      <button id="btn-close-bulletin" class="pixel-close-btn" type="button" aria-label="Close Bulletin Board" title="Close (Esc)">X</button>
+      <div class="modal-header">
+        <div>
+          <div id="bulletin-title" class="modal-title">DAILY QUESTS</div>
+          <div class="day-phase">Complete woodland tasks for bonus Coins &amp; EXP!</div>
+        </div>
+      </div>
+      <div class="book-riveted-panel">
+        <div id="bulletin-quest-list" class="quest-list"></div>
+      </div>
+      <div class="book-footer-hint">Resets daily at 6:00 AM WIB (Jakarta)</div>
+    </div>
+  </div>
+
+  <!-- Gravestone Recovery Modal -->
+  <div id="overlay-gravestone" class="overlay-backdrop overlay-above-hotbar">
+    <div class="pixel-panel modal-card" style="width: min(460px, 94vw);">
+      <button id="btn-close-gravestone" class="pixel-close-btn" type="button" aria-label="Close Gravestone" title="Close (Esc)">X</button>
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">GRAVESTONE</div>
+          <div class="day-phase">Dropped items from your last adventure • Click Collect All below</div>
+        </div>
+      </div>
+      <div class="book-riveted-panel" style="min-height:110px;">
+        <div class="sub-panel-head">
+          <span>DROPPED ITEMS</span>
+          <span id="grave-count-badge" class="day-phase">0 ITEMS</span>
+        </div>
+        <div id="grave-grid" class="chest-grid-panel"></div>
+      </div>
+      <button id="btn-grave-collect-all" class="px-btn continue-btn" type="button" style="width:100%;">COLLECT ALL</button>
+    </div>
+  </div>
+
+  <!-- Crafting Modal -->
+  <div id="overlay-craft" class="overlay-backdrop overlay-above-hotbar">
+    <div class="pixel-panel modal-card craft-grid-modal">
+      <button id="btn-close-craft" class="pixel-close-btn" type="button" aria-label="Close Crafting" title="Close (E / Esc)">X</button>
+      <div class="modal-header">
+        <div>
+          <div id="craft-modal-title" class="modal-title">HAND CRAFTING</div>
+          <div id="craft-bench-status" class="day-phase">Select an item to craft</div>
+        </div>
+      </div>
+      <div class="craft-grid-layout">
+        <div class="book-riveted-panel craft-slots-panel">
+          <div id="recipe-list" class="craft-item-grid"></div>
+        </div>
+        <div id="craft-detail-panel" class="book-riveted-panel craft-detail-panel">
+          <div class="craft-detail-head">
+            <div class="craft-detail-icon-box">
+              <img id="craft-detail-icon" class="slot-icon" alt="">
+            </div>
+            <div class="craft-detail-meta">
+              <div id="craft-detail-name" class="craft-detail-name">Select Item</div>
+              <div id="craft-detail-desc" class="craft-detail-desc"></div>
+            </div>
+          </div>
+          <div id="craft-detail-costs" class="craft-cost-chips"></div>
+          <button id="btn-craft-selected" class="px-btn primary" type="button" style="width:100%;">CRAFT</button>
+        </div>
+      </div>
+    </div>
+    <div id="craft-hand-cursor" class="grid-hand-cursor" aria-hidden="true"></div>
+  </div>
+
+  <!-- Campfire Cooking Modal -->
+  <div id="overlay-cook" class="overlay-backdrop overlay-above-hotbar">
+    <div class="pixel-panel modal-card">
+      <button id="btn-close-cook" class="pixel-close-btn" type="button" aria-label="Close Cooking" title="Close (Esc)">X</button>
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">CAMPFIRE COOKING</div>
+          <div id="cook-pan-status" class="day-phase">Requires a Wooden Pan (craft 3 Wood at Carpenter Bench).</div>
+        </div>
+      </div>
+      <div class="book-riveted-panel">
+        <div id="cook-recipe-list" class="recipe-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cave Coming Soon Modal -->
+  <div id="overlay-cave" class="overlay-backdrop" style="z-index: 75;">
+    <div class="pixel-panel qty-card" style="width: min(360px, 92vw);">
+      <button id="btn-close-cave-x" class="pixel-close-btn" type="button" aria-label="Close Cave" title="Close (Esc)">X</button>
+      <div class="modal-title">WHISPERING CAVE</div>
+      <div style="font-size:12px;color:#2567a8;font-weight:700;">COMING SOON!</div>
+      <div class="menu-tagline">
+        A cool breeze drifts from the glowing caverns below Grid 9. Underground cave exploration is coming in a future update!
+      </div>
+      <button id="btn-close-cave" class="px-btn primary" type="button">OKAY</button>
+    </div>
+  </div>
+
+  <!-- Editable Wooden Sign Modal -->
+  <div id="overlay-sign" class="overlay-backdrop" style="z-index: 78;">
+    <div class="pixel-panel qty-card" style="width: min(380px, 92vw); gap: 10px;">
+      <button id="btn-close-sign" class="pixel-close-btn" type="button" aria-label="Close Sign" title="Close (Esc)">X</button>
+      <div class="modal-header" style="width:100%;">
+        <div class="modal-title">WOODEN SIGN</div>
+      </div>
+      <div class="day-phase" style="text-align:left;width:100%;">Write a custom message for this sign:</div>
+      <input id="sign-text-input" class="px-input" type="text" maxlength="80" autocomplete="off" placeholder="Enter sign text..." style="font-size:11px;padding:9px 10px;">
+      <div style="display:flex;gap:8px;width:100%;justify-content:flex-end;">
+        <button id="btn-save-sign" class="px-btn primary" type="button" style="padding:8px 16px;min-height:38px;">SAVE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Editable 4-Direction Arrow Signpost Modal -->
+  <div id="overlay-arrow-sign" class="overlay-backdrop" style="z-index: 78;">
+    <div class="pixel-panel qty-card" style="width: min(410px, 94vw); gap: 8px;">
+      <button id="btn-close-arrow-sign" class="pixel-close-btn" type="button" aria-label="Close Arrow Signpost" title="Close (Esc)">X</button>
+      <div class="modal-header" style="width:100%;">
+        <div class="modal-title">ARROW SIGNPOST</div>
+      </div>
+      <div class="day-phase" style="text-align:left;width:100%;">Set trail destinations for each direction:</div>
+      <div class="arrow-input-row">
+        <span class="arrow-input-badge">↑ UP</span>
+        <input id="arrow-sign-up" class="px-input" type="text" maxlength="32" autocomplete="off" placeholder="North destination..." style="font-size:10px;padding:7px 9px;">
+      </div>
+      <div class="arrow-input-row">
+        <span class="arrow-input-badge">→ RIGHT</span>
+        <input id="arrow-sign-right" class="px-input" type="text" maxlength="32" autocomplete="off" placeholder="East destination..." style="font-size:10px;padding:7px 9px;">
+      </div>
+      <div class="arrow-input-row">
+        <span class="arrow-input-badge">← LEFT</span>
+        <input id="arrow-sign-left" class="px-input" type="text" maxlength="32" autocomplete="off" placeholder="West destination..." style="font-size:10px;padding:7px 9px;">
+      </div>
+      <div class="arrow-input-row">
+        <span class="arrow-input-badge">↓ DOWN</span>
+        <input id="arrow-sign-down" class="px-input" type="text" maxlength="32" autocomplete="off" placeholder="South destination..." style="font-size:10px;padding:7px 9px;">
+      </div>
+      <div style="display:flex;gap:8px;width:100%;justify-content:flex-end;margin-top:2px;">
+        <button id="btn-save-arrow-sign" class="px-btn primary" type="button" style="padding:8px 16px;min-height:36px;">SAVE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fishing Hut Shop Modal (Sell Fish & Upgrade Fishing Rod) -->
+  <div id="overlay-fish-shop" class="overlay-backdrop overlay-above-hotbar" style="z-index: 78;">
+    <div class="pixel-panel modal-card" style="width: min(620px, 95vw);">
+      <button id="btn-close-fish-shop" class="pixel-close-btn" type="button" aria-label="Close Fishing Shop" title="Close (Esc)">X</button>
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div class="modal-title">ROBU'S FISHING SHOP</div>
+          <span id="fish-shop-coins" class="day-title" style="font-size:11px;color:#8c4814;">0 G</span>
+        </div>
+      </div>
+      <div class="split-body" style="grid-template-columns: 1.25fr 1fr;">
+        <div class="book-riveted-panel">
+          <div class="sub-panel-head">
+            <span>SELL FRESH FISH</span>
+            <button id="btn-sell-all-fish" class="px-btn continue-btn" type="button" style="min-height:26px;padding:3px 8px;font-size:9px;">SELL ALL</button>
+          </div>
+          <div id="fish-shop-list" class="recipe-list" style="grid-template-columns:1fr;max-height:220px;"></div>
+        </div>
+        <div class="book-riveted-panel">
+          <div class="sub-panel-head">
+            <span>FISHING ROD UPGRADE</span>
+          </div>
+          <div id="fish-shop-rod-box" class="fish-rod-scroll"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kai the Traveler Trade Modal (Split Dual-Panel Parchment Layout + 3-Column Grid) -->
+  <div id="overlay-traveler-trade" class="overlay-backdrop overlay-above-hotbar dual-panel-modal" style="z-index: 79;">
+    <div class="modal-card">
+      <button id="btn-close-traveler-trade" class="pixel-close-btn" type="button" aria-label="Close Kai Trade" title="Close (Esc)">X</button>
+      <div class="book-spread-pages">
+        <!-- Left Panel: Kai Info & Emblem Exchange -->
+        <div class="book-page-col">
+          <div class="book-page-header">
+            <span class="book-page-title">KAI</span>
+            <span id="traveler-coins-badge" class="book-page-meta">0 G • 0 FADE</span>
+          </div>
+          <div class="book-riveted-panel">
+            <div class="traveler-intro-card">
+              Wandering trader Kai brings <strong>up to 6 rotating trades</strong> each visit! Trade monster drops, bush leaves, berries, wood, stone &amp; rare Fade Coins.
+            </div>
+            <div class="sub-panel-head" style="margin-top:2px;">
+              <span>EMBLEM EXCHANGE</span>
+              <span id="traveler-emblem-count" class="day-phase" style="font-size:8px;">0 SPARE</span>
+            </div>
+            <div class="traveler-emblem-box">
+              <div class="traveler-trade-info">
+                <img id="traveler-fade-icon" class="traveler-trade-icon" alt="Fade Coin">
+                <div class="traveler-trade-meta">
+                  <div class="traveler-trade-title" style="text-align:left;">5 Emblems → 1 Fade Coin</div>
+                  <div id="traveler-emblem-hint" class="traveler-trade-cost" style="text-align:left;">Converts 5 lowest-rarity spare Emblems into 1 rare Fade Coin.</div>
+                </div>
+              </div>
+              <button id="btn-traveler-convert-emblems" class="px-btn continue-btn" type="button" style="min-height:30px;padding:4px 10px;font-size:9px;width:100%;">EXCHANGE</button>
+            </div>
+          </div>
+          <div class="book-footer-hint">Emblem exchange has no visit limit</div>
+        </div>
+        <!-- Right Panel: 3-Column Item Trades Grid (Max 6 per visit) -->
+        <div class="book-page-col">
+          <div class="book-page-header">
+            <span class="book-page-title">KAI'S TRADES</span>
+            <div class="traveler-header-meta-group">
+              <span id="traveler-timer-badge" class="traveler-timer-badge">LEAVES IN 10M</span>
+              <span id="traveler-offers-badge" class="book-page-meta">6 OFFERS • LIMITED</span>
+            </div>
+          </div>
+          <div class="book-riveted-panel">
+            <div id="traveler-trade-list" class="traveler-trade-list"></div>
+          </div>
+          <div class="book-footer-hint">Random stock limit per trade each visit</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pure Pixel-Art Collections Index Book Canvas (zero web UI elements) -->
+  <canvas id="collections-book-canvas"></canvas>
+
+  <!-- Fishing Minigame Overlay (Compact Bar Above Stats, Zero Text) -->
+  <div id="overlay-fishing">
+    <button id="btn-fish-left" class="fishing-side-btn left-btn" type="button" aria-label="Pull Left">
+      <span class="fish-btn-arrow" aria-hidden="true">
+        <svg viewBox="0 0 14 11" shape-rendering="crispEdges">
+          <path d="M5 0h2v11H5V9H3V7H1V4h2V2h2V0z" fill="#4a2610" />
+          <path d="M6 1h1v9H6V8H4V6H2V5h2V3h2V1z" fill="#c97a26" />
+          <path d="M5 2h1v2H4v1H3V4h1V3h1V2z" fill="#ffe294" />
+          <path d="M7 1h6v9H7V8h5V3H7V1z" fill="#4a2610" />
+          <path d="M7 3h5v5H7V3z" fill="#c97a26" />
+          <path d="M7 6h5v2H7V6z" fill="#8c4814" />
+        </svg>
+      </span>
+    </button>
+    <div class="fishing-card">
+      <div class="fishing-track">
+        <div id="fishing-green-zone" class="fishing-green-zone"></div>
+        <div id="fishing-dot" class="fishing-dot" aria-hidden="true">
+          <svg viewBox="0 0 9 9" shape-rendering="crispEdges">
+            <path d="M3 0h3v1h2v2h1v3H8v2H6v1H3V8H1V6H0V3h1V1h2V0z" fill="#1a110b" />
+            <path d="M3 1h3v1h2v2H1V2h2V1z" fill="#e63e3e" />
+            <rect x="2" y="2" width="2" height="1" fill="#ff9e9e" />
+            <path d="M1 4h7v2H6v1H3V6H1V4z" fill="#fff8eb" />
+            <rect x="3" y="6" width="3" height="1" fill="#d9cab0" />
+            <rect x="4" y="4" width="1" height="1" fill="#ffe066" />
+          </svg>
+        </div>
+      </div>
+      <div class="fishing-progress-wrap">
+        <div class="fishing-progress-bar">
+          <div id="fishing-progress-fill" class="fishing-progress-fill"></div>
+        </div>
+      </div>
+    </div>
+    <button id="btn-fish-right" class="fishing-side-btn right-btn" type="button" aria-label="Pull Right">
+      <span class="fish-btn-arrow" aria-hidden="true">
+        <svg viewBox="0 0 14 11" shape-rendering="crispEdges">
+          <path d="M7 0h2v2h2v2h2v3h-2v2H9v2H7V0z" fill="#4a2610" />
+          <path d="M7 1h1v2h2v2h2v1h-2v2H8v2H7V1z" fill="#c97a26" />
+          <path d="M8 2h1v1h1v1h1v1h-1V4H9V3H8V2z" fill="#ffe294" />
+          <path d="M1 1h6v2H2v5h5v2H1V1z" fill="#4a2610" />
+          <path d="M2 3h5v5H2V3z" fill="#c97a26" />
+          <path d="M2 6h5v2H2V6z" fill="#8c4814" />
+        </svg>
+      </span>
+    </button>
+  </div>
+
+  <!-- Glitter Pond Gacha Reward Reveal Overlay -->
+  <div id="overlay-gacha-reveal" role="dialog" aria-live="polite" aria-label="Emblem Reward">
+    <div class="pixel-panel gacha-reveal-card">
+      <div id="gacha-rarity-banner" class="gacha-rarity-banner">COMMON</div>
+      <div class="gacha-icon-stage">
+        <span class="gacha-spark" style="top:4px;left:6px;animation-delay:0s;"></span>
+        <span class="gacha-spark" style="top:8px;right:5px;animation-delay:0.25s;background:#a8f4ff;"></span>
+        <span class="gacha-spark" style="bottom:6px;left:8px;animation-delay:0.5s;background:#ffffff;"></span>
+        <span class="gacha-spark" style="bottom:5px;right:7px;animation-delay:0.7s;background:#ffd24d;"></span>
+        <img id="gacha-reveal-icon" alt="Emblem Reward">
+      </div>
+      <div id="gacha-reveal-name" class="gacha-item-name">Fast Runner x1</div>
+      <div id="gacha-reveal-good" class="emblem-good">+22% walking &amp; sailing speed</div>
+      <div id="gacha-reveal-bad" class="emblem-bad">+20% faster hunger drain</div>
+      <div class="gacha-dismiss-hint">Added to Emblems! Tap anywhere or press USE to close</div>
+    </div>
+  </div>
+
+  <!-- Zone Loading Overlay -->
+  <div id="overlay-loading" class="overlay-backdrop" style="z-index: 150; background: rgba(16, 12, 8, 0.85);">
+    <div class="pixel-panel qty-card" style="width: min(320px, 88vw); padding: 20px 18px; gap: 12px;">
+      <div id="loading-title" class="modal-title" style="font-size: 14px;">LOADING...</div>
+      <div class="stat-bar" style="width: 100%; height: 12px;">
+        <div id="loading-bar-fill" class="stat-fill" style="width: 30%; background: #f5c352; transition: width 0.35s ease;"></div>
+      </div>
+      <div id="loading-sub" class="day-phase">Preparing area tiles...</div>
+    </div>
+  </div>
+
+  <!-- 3-Second Cozy Pixelated Sleeping Screen -->
+  <div id="overlay-sleeping" class="overlay-backdrop">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:20px;">
+      <div class="sleep-scene">
+        <div class="sleep-char-wrap">
+          <img id="sleeping-char-img" class="sleep-char-img" alt="Sleeping Explorer">
+        </div>
+        <span class="sleep-zzz z1">z</span>
+        <span class="sleep-zzz z2">Z</span>
+        <span class="sleep-zzz z3">Z</span>
+      </div>
+      <div class="modal-title" style="font-size: 14px; color: #dbe8ff; text-shadow: 0 2px 0 #0c1024;">SLEEPING...</div>
+      <div class="day-phase" style="color: #9fb5e6;">Resting until morning...</div>
+    </div>
+  </div>
+
+  <!-- Long-Press Quantity Transfer Popover -->
+  <div id="qty-popover">
+    <div class="pixel-panel qty-card">
+      <button id="btn-qty-cancel-x" class="pixel-close-btn" type="button" aria-label="Close Quantity" title="Cancel">X</button>
+      <div id="qty-title" class="modal-title" style="font-size:13px;">MOVE ITEM</div>
+      <img id="qty-icon" class="slot-icon" style="width:36px;height:36px;" alt="Item">
+      <div class="qty-controls">
+        <button id="btn-qty-minus" class="px-btn" type="button" style="width:42px;font-size:16px;">-</button>
+        <span id="qty-val" class="qty-num">1</span>
+        <button id="btn-qty-plus" class="px-btn" type="button" style="width:42px;font-size:16px;">+</button>
+      </div>
+      <div style="display:flex;gap:8px;width:100%;justify-content:center;">
+        <button id="btn-qty-confirm" class="px-btn primary" type="button" style="padding:8px 14px;min-height:38px;">MOVE</button>
+        <button id="btn-qty-cancel" class="px-btn" type="button">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drag Ghost -->
+  <div id="drag-ghost">
+    <img id="drag-ghost-img" class="slot-icon" alt="">
+    <span id="drag-ghost-count" class="slot-count"></span>
+  </div>
+
+  <!-- Game Over Overlay (Transparent dimmed overlay over live world) -->
+  <div id="overlay-gameover" class="overlay-backdrop" style="z-index: 75; background: rgba(10, 8, 12, 0.42); backdrop-filter: none;">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 20px; max-width: min(440px, 92vw); pointer-events: auto;">
+      <img id="gameover-char-img" class="gameover-char-img" alt="Fallen Explorer">
+      <div class="title-logo" style="color: #ff6b5e; font-size: clamp(22px, 4.5vw, 32px); text-shadow: -2px -2px 0 #1f0d0a, 2px -2px 0 #1f0d0a, -2px 2px 0 #1f0d0a, 2px 2px 0 #1f0d0a, 0 4px 0 rgba(16, 8, 6, 0.78);">YOU DIED</div>
+      <div id="gameover-reason" class="menu-tagline" style="color: #fff6e0; font-size: 12px; line-height: 1.5; text-shadow: -1px -1px 0 #1f1008, 1px -1px 0 #1f1008, -1px 1px 0 #1f1008, 1px 1px 0 #1f1008, 0 2px 0 rgba(16, 8, 6, 0.75);">The wilderness claimed your lantern.</div>
+      <button id="btn-retry" class="px-btn primary" type="button" style="min-width: 210px; min-height: 44px; margin-top: 4px;">Respawn at Farm</button>
+    </div>
+  </div>
+
+  <!-- First-Time Visual & Gesture Tutorial Layer -->
+  <div id="tutorial-layer">
+    <div id="tutorial-strip" class="tut-strip">
+      <div id="tutorial-icons" class="tut-icons"></div>
+      <span id="tutorial-label" class="tut-label">MOVE</span>
+      <span id="tutorial-count" class="tut-count hidden"></span>
+      <button id="btn-tutorial-skip" class="tut-skip-btn" type="button">SKIP</button>
+    </div>
+    <div id="tutorial-move-pad" class="tut-move-pad">
+      <span class="tut-move-dir up" aria-hidden="true">
+        <svg viewBox="0 0 7 5" shape-rendering="crispEdges"><path d="M3 0h1v1h1v1h1v1h1v2H0V3h1V2h1V1h1V0z" fill="#4a2610" /><path d="M3 1h1v1h1v1h1v1H1V3h1V2h1V1z" fill="#ffe478" /></svg>
+      </span>
+      <span class="tut-move-dir down" aria-hidden="true">
+        <svg viewBox="0 0 7 5" shape-rendering="crispEdges"><path d="M0 0h7v2H6v1H5v1H4v1H3V4H2V3H1V2H0V0z" fill="#4a2610" /><path d="M1 1h5v1H5v1H4v1H3V3H2V2H1V1z" fill="#ffe478" /></svg>
+      </span>
+      <span class="tut-move-dir left" aria-hidden="true">
+        <svg viewBox="0 0 5 7" shape-rendering="crispEdges"><path d="M3 0h2v7H3V6H2V5H1V4H0V3h1V2h1V1h1V0z" fill="#4a2610" /><path d="M3 1h1v5H3V5H2V4H1V3h1V2h1V1z" fill="#ffe478" /></svg>
+      </span>
+      <span class="tut-move-dir right" aria-hidden="true">
+        <svg viewBox="0 0 5 7" shape-rendering="crispEdges"><path d="M0 0h2v1h1v1h1v1h1v1H4v1H3v1H2v1H0V0z" fill="#4a2610" /><path d="M1 1h1v1h1v1h1v1H3v1H2v1H1V1z" fill="#ffe478" /></svg>
+      </span>
+      <div class="tut-move-knob"></div>
+      <div id="tutorial-wasd-hint" class="tut-wasd-hint">WASD / DRAG</div>
+    </div>
+    <div id="tutorial-ring" class="tut-ring"></div>
+    <div id="tutorial-ring-2" class="tut-ring"></div>
+    <div id="tutorial-hand" class="tut-hand" aria-hidden="true"></div>
+  </div>
+
+  <script src="dist/bundle.js"></script>
+</body>
+</html>
