@@ -395,7 +395,8 @@ export interface SaveData {
   fadeCoinsGranted?: boolean;
 }
 
-export const MAGIC_WAND_MAX_DURABILITY = 300;
+export const MAGIC_WAND_MAX_DURABILITY = 700;
+export const MAX_ITEM_STACK = 350;
 
 export const RARITY_LABELS: Record<ItemRarity, string> = {
   common: 'Common',
@@ -499,7 +500,7 @@ export const ITEMS: Record<ItemId, ItemDef> = {
     name: 'Magic Wand Repair Box',
     category: 'resource',
     rarity: 'rare',
-    description: 'Select & press Space/Use to repair your Magic Wand to 100%!',
+    description: 'Select & press Use (F) to repair your Magic Wand to 100%!',
     iconKey: 'icon_wand_repair_box',
   },
   shade_leaf: {
@@ -1283,7 +1284,7 @@ export const RECIPES: RecipeDef[] = [
     id: 'craft_torch',
     result: 'torch',
     amount: 1,
-    station: 'carpenter',
+    station: 'hand',
     desc: 'Keep in Inventory to always emit warm torchlight!',
     cost: { wood: 2, fiber: 1 },
   },
@@ -1645,7 +1646,7 @@ export const FISHING_ROD_TIERS: FishingRodTier[] = [
 export const ITEM_OBTAIN_INFO: Record<ItemId, string> = {
   magic_wand: 'Starter tool in your Hotbar. Repair at a Workbench using a Repair Box.',
   lantern: 'Starter tool in your Hotbar. Recharges automatically in daylight or near Campfires.',
-  torch: 'Craft at Carpenter Bench or Workbench (2 Wood, 1 Fiber).',
+  torch: 'Hand Craft from your Craft menu (2 Wood, 1 Plant Fiber).',
   fade_coin: 'Rare, valuable ancient treasure (future deep mining drop!). Also traded by Kai (5 spare Emblems) or rare finds. Toss into Glitter Pond!',
   pan: 'Craft at Carpenter Bench or Workbench (3 Wood). Keep in bag to cook at Campfires.',
   wood: 'Chop Oak Trees, Pine Trees, Stumps, or Twigs anywhere in the Woodland or Northern Wilds.',

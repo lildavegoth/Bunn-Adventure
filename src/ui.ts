@@ -68,7 +68,7 @@ export interface HudState {
   timeSpeedEnabled: boolean;
   timeSpeedActive: boolean;
   hasRegisterableItems: boolean;
-  primaryActionMode: 'attack' | 'plow' | 'harvest' | 'water' | 'fish' | 'strike';
+  primaryActionMode: 'attack' | 'plow' | 'plant' | 'harvest' | 'water' | 'fish' | 'strike';
   secondaryActionMode: 'eat' | 'use' | 'enter' | 'exit' | 'trade' | 'open' | 'close';
   hotbar: Array<InventorySlot | null>;
   selectedIndex: number;
@@ -98,6 +98,8 @@ export interface UiCallbacks {
   onToggleCraft: (open: boolean, station?: CraftStation) => void;
   onCloseCook: () => void;
   onToggleInventory: (open: boolean) => void;
+  onSortInventory: () => void;
+  onSortChest: () => void;
   onOpenEmblems: () => void;
   onCloseEmblems: () => void;
   onEquipEmblem: (id: EmblemId) => void;
@@ -160,15 +162,16 @@ export class GameUI {
   private coinIconUrl = '';
   private brokenWandUrl = '';
   private handIconUrl = '';
-  private primaryActionIcons: Record<'attack' | 'plow' | 'harvest' | 'water' | 'fish' | 'strike', string> = {
+  private primaryActionIcons: Record<'attack' | 'plow' | 'plant' | 'harvest' | 'water' | 'fish' | 'strike', string> = {
     attack: '',
     plow: '',
+    plant: '',
     harvest: '',
     water: '',
     fish: '',
     strike: '',
   };
-  private lastPrimaryMode: 'attack' | 'plow' | 'harvest' | 'water' | 'fish' | 'strike' = 'attack';
+  private lastPrimaryMode: 'attack' | 'plow' | 'plant' | 'harvest' | 'water' | 'fish' | 'strike' = 'attack';
   private lastSecondaryMode: 'eat' | 'use' | 'enter' | 'exit' | 'trade' | 'open' | 'close' = 'eat';
   private slotNameTimer: number | null = null;
   private gachaDismissTimer: number | null = null;
@@ -357,8 +360,7 @@ export class GameUI {
   private btnInvNext = document.getElementById('btn-inv-next') as HTMLButtonElement;
   private invPageLabel = document.getElementById('inv-page-label')!;
   private invPage = 0;
-  private invOpenedAt = 0;
-  private invBackdropPointerDown = false;
+  private modalOpenedAt = new WeakMap<HTMLElement, number>();
   private lastInvTorchAttached = false;
   private lastInvLevel = 1;
   private lastInvExp = 0;
@@ -375,8 +377,6 @@ export class GameUI {
   private btnChestInvNext = document.getElementById('btn-chest-inv-next') as HTMLButtonElement;
   private chestInvPageLabel = document.getElementById('chest-inv-page-label')!;
   private chestInvPage = 0;
-  private chestOpenedAt = 0;
-  private chestBackdropPointerDown = false;
   private chestTitleEl = document.getElementById('chest-title')!;
   private chestCapBadge = document.getElementById('chest-cap-badge')!;
   private chestGridEl = document.getElementById('chest-grid')!;
@@ -541,16 +541,30 @@ export class GameUI {
       this.callbacks.onSellAllFish();
     });
 
+    // Universal safe backdrop close helper: prevents synthetic click-through auto-closing modals opened via pointerdown
+    const bindSafeBackdropClose = (overlay: HTMLElement, onClose: () => void, allowInside = false) => {
+      let backdropDown = false;
+      overlay.addEventListener('pointerdown', (e) => {
+        backdropDown = allowInside || e.target === overlay;
+      });
+      overlay.addEventListener('click', (e) => {
+        const openedAt = this.modalOpenedAt.get(overlay) ?? 0;
+        const elapsed = performance.now() - openedAt;
+        const validTarget = allowInside || e.target === overlay;
+        const shouldClose = validTarget && backdropDown && elapsed > 300;
+        backdropDown = false;
+        if (shouldClose) {
+          sound.play('ui');
+          onClose();
+        }
+      });
+    };
+
     document.getElementById('btn-close-traveler-trade')?.addEventListener('click', () => {
       sound.play('ui');
       this.callbacks.onCloseTravelerTrade();
     });
-    this.overlayTravelerTrade.addEventListener('click', (e) => {
-      if (e.target === this.overlayTravelerTrade) {
-        sound.play('ui');
-        this.callbacks.onCloseTravelerTrade();
-      }
-    });
+    bindSafeBackdropClose(this.overlayTravelerTrade, () => this.callbacks.onCloseTravelerTrade());
     this.btnTravelerConvertEmblems.addEventListener('click', () => {
       this.callbacks.onTravelerConvertEmblems();
     });
@@ -663,18 +677,18 @@ export class GameUI {
       sound.play('ui');
       this.callbacks.onToggleInventory(false);
     });
-    this.overlayInventory.addEventListener('pointerdown', (e) => {
-      this.invBackdropPointerDown = e.target === this.overlayInventory;
+    bindSafeBackdropClose(this.overlayInventory, () => this.callbacks.onToggleInventory(false));
+    document.getElementById('btn-sort-inv')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.callbacks.onSortInventory();
     });
-    this.overlayInventory.addEventListener('click', (e) => {
-      const elapsed = performance.now() - this.invOpenedAt;
-      const shouldClose =
-        e.target === this.overlayInventory && this.invBackdropPointerDown && elapsed > 250;
-      this.invBackdropPointerDown = false;
-      if (shouldClose) {
-        sound.play('ui');
-        this.callbacks.onToggleInventory(false);
-      }
+    document.getElementById('btn-sort-chest-inv')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.callbacks.onSortInventory();
+    });
+    document.getElementById('btn-sort-chest')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.callbacks.onSortChest();
     });
     this.btnInvPrev.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -718,35 +732,21 @@ export class GameUI {
       sound.play('ui');
       this.callbacks.onCloseEmblems();
     });
-    this.overlayEmblems.addEventListener('click', (e) => {
-      if (e.target === this.overlayEmblems) {
-        sound.play('ui');
-        this.callbacks.onCloseEmblems();
-      }
-    });
-    this.overlayGachaReveal.addEventListener('click', () => {
-      if (this.isGachaRevealOpen()) {
-        sound.play('ui', 1.05, 0.35);
-        this.callbacks.onDismissGachaReveal();
-      }
-    });
+    bindSafeBackdropClose(this.overlayEmblems, () => this.callbacks.onCloseEmblems());
+    bindSafeBackdropClose(
+      this.overlayGachaReveal,
+      () => {
+        if (this.isGachaRevealOpen()) {
+          this.callbacks.onDismissGachaReveal();
+        }
+      },
+      true,
+    );
     document.getElementById('btn-close-chest')?.addEventListener('click', () => {
       sound.play('ui');
       this.callbacks.onCloseChest();
     });
-    this.overlayChest.addEventListener('pointerdown', (e) => {
-      this.chestBackdropPointerDown = e.target === this.overlayChest;
-    });
-    this.overlayChest.addEventListener('click', (e) => {
-      const elapsed = performance.now() - this.chestOpenedAt;
-      const shouldClose =
-        e.target === this.overlayChest && this.chestBackdropPointerDown && elapsed > 250;
-      this.chestBackdropPointerDown = false;
-      if (shouldClose) {
-        sound.play('ui');
-        this.callbacks.onCloseChest();
-      }
-    });
+    bindSafeBackdropClose(this.overlayChest, () => this.callbacks.onCloseChest());
     this.btnChestInvPrev.addEventListener('click', (e) => {
       e.stopPropagation();
       if (this.chestInvPage > 0) {
@@ -786,12 +786,7 @@ export class GameUI {
       sound.play('ui');
       this.callbacks.onCloseBulletin();
     });
-    this.overlayBulletin.addEventListener('click', (e) => {
-      if (e.target === this.overlayBulletin) {
-        sound.play('ui');
-        this.callbacks.onCloseBulletin();
-      }
-    });
+    bindSafeBackdropClose(this.overlayBulletin, () => this.callbacks.onCloseBulletin());
     document.getElementById('btn-close-gravestone')?.addEventListener('click', () => {
       sound.play('ui');
       this.callbacks.onCloseGravestone();
@@ -863,13 +858,9 @@ export class GameUI {
         'noopener,noreferrer',
       );
     });
-    document.getElementById('btn-credit-pillowfort')?.addEventListener('click', () => {
+    document.getElementById('btn-credit-pillowfort')?.addEventListener('click', (e) => {
+      e.stopPropagation();
       sound.play('ui');
-      window.open(
-        'https://labs.google.com/pillowfort/',
-        '_blank',
-        'noopener,noreferrer',
-      );
     });
 
     // Sign Editor modal
@@ -1286,6 +1277,7 @@ export class GameUI {
     this.primaryActionIcons = {
       attack: uiIcons.attack,
       plow: uiIcons.plow,
+      plant: itemIcons.seed_carrot || uiIcons.harvest,
       harvest: uiIcons.harvest,
       water: uiIcons.water,
       fish: uiIcons.fish,
@@ -1661,8 +1653,7 @@ export class GameUI {
   setInventoryOpen(open: boolean): void {
     this.overlayInventory.classList.toggle('visible', open);
     if (open) {
-      this.invOpenedAt = performance.now();
-      this.invBackdropPointerDown = false;
+      this.modalOpenedAt.set(this.overlayInventory, performance.now());
       this.resetAnalog();
       this.emblemsOpenedFromInventory = false;
       this.overlayEmblems.classList.remove('visible');
@@ -1687,6 +1678,7 @@ export class GameUI {
 
   setEmblemsOpen(open: boolean): void {
     if (open) {
+      this.modalOpenedAt.set(this.overlayEmblems, performance.now());
       this.resetAnalog();
       this.closeQtyPopover();
       this.hideInventoryItemTooltip();
@@ -1700,6 +1692,7 @@ export class GameUI {
       this.overlayEmblems.classList.remove('visible');
       if (this.emblemsOpenedFromInventory) {
         this.emblemsOpenedFromInventory = false;
+        this.modalOpenedAt.set(this.overlayInventory, performance.now());
         this.overlayInventory.classList.add('visible');
         this.syncCharPreviewAnimState();
       }
@@ -1858,6 +1851,7 @@ export class GameUI {
     this.gachaRevealName.textContent = `${def.name} x1`;
     this.gachaRevealGood.textContent = `+ GOOD: ${def.goodText}`;
     this.gachaRevealBad.textContent = `- BAD: ${def.badText}`;
+    this.modalOpenedAt.set(this.overlayGachaReveal, performance.now());
     this.overlayGachaReveal.classList.add('visible');
 
     if (this.gachaDismissTimer !== null) {
@@ -1884,8 +1878,7 @@ export class GameUI {
   setChestOpen(open: boolean): void {
     this.overlayChest.classList.toggle('visible', open);
     if (open) {
-      this.chestOpenedAt = performance.now();
-      this.chestBackdropPointerDown = false;
+      this.modalOpenedAt.set(this.overlayChest, performance.now());
       this.resetAnalog();
       this.stopCharPreviewAnim();
       this.overlayCraft.classList.remove('visible');
@@ -1908,6 +1901,7 @@ export class GameUI {
   setBulletinOpen(open: boolean): void {
     this.overlayBulletin.classList.toggle('visible', open);
     if (open) {
+      this.modalOpenedAt.set(this.overlayBulletin, performance.now());
       this.resetAnalog();
       this.stopCharPreviewAnim();
       this.overlayCraft.classList.remove('visible');
@@ -2077,6 +2071,7 @@ export class GameUI {
   setTravelerTradeOpen(open: boolean): void {
     this.overlayTravelerTrade.classList.toggle('visible', open);
     if (open) {
+      this.modalOpenedAt.set(this.overlayTravelerTrade, performance.now());
       this.resetAnalog();
       this.stopCharPreviewAnim();
       this.overlayCraft.classList.remove('visible');
@@ -2584,7 +2579,7 @@ export class GameUI {
     setClass(this.bannerNight, 'b_night', 'active', state.isNight && !isInterior);
     setText(this.contextHint, 'ctx_hint', state.contextHint);
 
-    // Dynamic Primary Attack / Strike / Plow / Harvest / Water / Fish button
+    // Dynamic Primary Attack / Strike / Plow / Plant / Harvest / Water / Fish button
     if (state.primaryActionMode !== this.lastPrimaryMode) {
       this.lastPrimaryMode = state.primaryActionMode;
       const mode = state.primaryActionMode;
@@ -2593,13 +2588,15 @@ export class GameUI {
           ? 'STRIKE'
           : mode === 'plow'
             ? 'PLOW'
-            : mode === 'harvest'
-              ? 'HARVEST'
-              : mode === 'water'
-                ? 'WATER'
-                : mode === 'fish'
-                  ? 'FISH'
-                  : 'ATTACK';
+            : mode === 'plant'
+              ? 'PLANT'
+              : mode === 'harvest'
+                ? 'HARVEST'
+                : mode === 'water'
+                  ? 'WATER'
+                  : mode === 'fish'
+                    ? 'FISH'
+                    : 'ATTACK';
       this.btnRpgUse.classList.toggle('rpg-strike-mode', mode === 'strike');
       const icon =
         mode === 'strike'
@@ -2613,13 +2610,15 @@ export class GameUI {
           ? 'Strike the hooked fish! (Space)'
           : mode === 'plow'
             ? 'Plow Farm Soil (Space)'
-            : mode === 'harvest'
-              ? 'Harvest Mature Crop (Space)'
-              : mode === 'water'
-                ? 'Water Farm Plot (Space)'
-                : mode === 'fish'
-                  ? 'Cast / Reel Fishing Rod (Space)'
-                  : 'Attack / Use Tool (Space)';
+            : mode === 'plant'
+              ? 'Plant Seed (Space)'
+              : mode === 'harvest'
+                ? 'Harvest Mature Crop (Space)'
+                : mode === 'water'
+                  ? 'Water Farm Plot (Space)'
+                  : mode === 'fish'
+                    ? 'Cast / Reel Fishing Rod (Space)'
+                    : 'Attack / Use Tool (Space)';
     }
 
     // Dynamic Eat / Use / Open / Close / Trade / Enter / Exit secondary button (uses pixel-art Hand icon for all modes!)
@@ -2656,7 +2655,7 @@ export class GameUI {
           : isTrade
             ? 'Trade with Kai (F)'
             : isOpen
-              ? 'Open Fence Gate (F)'
+              ? 'Open Chest / Fence Gate (F)'
               : isClose
                 ? 'Close Fence Gate (F)'
                 : isUse

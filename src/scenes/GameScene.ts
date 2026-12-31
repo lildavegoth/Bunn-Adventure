@@ -10,6 +10,7 @@ import {
   ITEMS,
   MAGIC_WAND_MAX_DURABILITY,
   MAX_EQUIPPED_EMBLEMS,
+  MAX_ITEM_STACK,
   RECIPES,
   TRAVELER_EMBLEM_EXCHANGE_COST,
   TRAVELER_MAX_OFFERS,
@@ -430,6 +431,8 @@ export class GameScene extends Phaser.Scene {
   private maxHp = 100;
   private hunger = 100;
   private thirst = 100;
+  private hungerDialogCooldown = 0;
+  private thirstDialogCooldown = 0;
   private lantern = 100;
   private coolingSec = 0;
   private regenSec = 0;
@@ -628,6 +631,8 @@ export class GameScene extends Phaser.Scene {
       onToggleCraft: (open, station) => this.toggleCraft(open, station),
       onCloseCook: () => this.closeCook(),
       onToggleInventory: (open) => this.toggleInventory(open),
+      onSortInventory: () => this.sortInventory(),
+      onSortChest: () => this.sortOpenChest(),
       onOpenEmblems: () => this.openEmblems(),
       onCloseEmblems: () => this.closeEmblems(),
       onEquipEmblem: (id) => this.equipEmblem(id),
@@ -3128,11 +3133,8 @@ export class GameScene extends Phaser.Scene {
         oy = 0.9;
         break;
       case 'stump_big':
-        frame = 'stump_big';
-        oy = 0.85;
-        break;
       case 'stump_small':
-        frame = 'stump_small';
+        frame = 'stump_big';
         oy = 0.85;
         break;
       case 'boulder':
@@ -4998,38 +5000,83 @@ export class GameScene extends Phaser.Scene {
   }
 
   private addItem(itemId: ItemId, amount = 1): boolean {
+    if (amount <= 0) return true;
     const def = ITEMS[itemId];
     const stackable = def.category !== 'tool' && def.category !== 'equipment';
 
-    if (stackable) {
-      for (const slot of this.hotbar) {
-        if (slot && slot.itemId === itemId) {
-          slot.count += amount;
-          return true;
+    if (!stackable) {
+      let freeSlots = 0;
+      for (let i = 0; i < HOTBAR_SIZE; i++) if (!this.hotbar[i]) freeSlots++;
+      for (let i = 0; i < this.inventory.length; i++) if (!this.inventory[i]) freeSlots++;
+      if (freeSlots < amount) {
+        this.ui.showToast('My bag is full...');
+        return false;
+      }
+      let rem = amount;
+      for (let i = 0; i < HOTBAR_SIZE && rem > 0; i++) {
+        if (!this.hotbar[i]) {
+          this.hotbar[i] = { itemId, count: 1 };
+          rem--;
         }
       }
-      for (const slot of this.inventory) {
-        if (slot && slot.itemId === itemId) {
-          slot.count += amount;
-          return true;
+      for (let i = 0; i < this.inventory.length && rem > 0; i++) {
+        if (!this.inventory[i]) {
+          this.inventory[i] = { itemId, count: 1 };
+          rem--;
         }
       }
+      return true;
     }
 
+    // Check total available capacity across existing stacks (< MAX_ITEM_STACK) and empty slots
+    let capacity = 0;
     for (let i = 0; i < HOTBAR_SIZE; i++) {
-      if (!this.hotbar[i]) {
-        this.hotbar[i] = { itemId, count: amount };
-        return true;
+      const slot = this.hotbar[i];
+      if (!slot) capacity += MAX_ITEM_STACK;
+      else if (slot.itemId === itemId && slot.count < MAX_ITEM_STACK) {
+        capacity += MAX_ITEM_STACK - slot.count;
       }
     }
     for (let i = 0; i < this.inventory.length; i++) {
-      if (!this.inventory[i]) {
-        this.inventory[i] = { itemId, count: amount };
-        return true;
+      const slot = this.inventory[i];
+      if (!slot) capacity += MAX_ITEM_STACK;
+      else if (slot.itemId === itemId && slot.count < MAX_ITEM_STACK) {
+        capacity += MAX_ITEM_STACK - slot.count;
       }
     }
-    this.ui.showToast('My bag is full...');
-    return false;
+    if (capacity < amount) {
+      this.ui.showToast('My bag is full...');
+      return false;
+    }
+
+    let rem = amount;
+    // 1. Fill existing stacks in hotbar then inventory up to MAX_ITEM_STACK
+    for (const list of [this.hotbar, this.inventory]) {
+      for (let i = 0; i < list.length && rem > 0; i++) {
+        const slot = list[i];
+        if (slot && slot.itemId === itemId && slot.count < MAX_ITEM_STACK) {
+          const add = Math.min(rem, MAX_ITEM_STACK - slot.count);
+          slot.count += add;
+          rem -= add;
+        }
+      }
+    }
+    // 2. Fill empty slots in hotbar then inventory in chunks of MAX_ITEM_STACK
+    for (let i = 0; i < HOTBAR_SIZE && rem > 0; i++) {
+      if (!this.hotbar[i]) {
+        const add = Math.min(rem, MAX_ITEM_STACK);
+        this.hotbar[i] = { itemId, count: add };
+        rem -= add;
+      }
+    }
+    for (let i = 0; i < this.inventory.length && rem > 0; i++) {
+      if (!this.inventory[i]) {
+        const add = Math.min(rem, MAX_ITEM_STACK);
+        this.inventory[i] = { itemId, count: add };
+        rem -= add;
+      }
+    }
+    return true;
   }
 
   private consumeItem(itemId: ItemId, amount = 1): boolean {
@@ -5141,17 +5188,26 @@ export class GameScene extends Phaser.Scene {
     const stackable = ITEMS[src.itemId].category !== 'tool' && ITEMS[src.itemId].category !== 'equipment';
 
     if (!dst) {
-      if (moveQty >= src.count) {
+      if (moveQty >= src.count && (!stackable || src.count <= MAX_ITEM_STACK)) {
         this.setSlotByRef(to, { ...src });
         this.setSlotByRef(from, null);
       } else {
-        this.setSlotByRef(to, { itemId: src.itemId, count: moveQty });
-        src.count -= moveQty;
+        const take = stackable ? Math.min(moveQty, MAX_ITEM_STACK) : moveQty;
+        this.setSlotByRef(to, { itemId: src.itemId, count: take });
+        src.count -= take;
+        if (src.count <= 0) this.setSlotByRef(from, null);
       }
     } else if (stackable && dst.itemId === src.itemId) {
-      dst.count += moveQty;
-      src.count -= moveQty;
-      if (src.count <= 0) this.setSlotByRef(from, null);
+      const space = MAX_ITEM_STACK - dst.count;
+      if (space > 0) {
+        const take = Math.min(moveQty, space);
+        dst.count += take;
+        src.count -= take;
+        if (src.count <= 0) this.setSlotByRef(from, null);
+      } else if (moveQty >= src.count) {
+        this.setSlotByRef(to, { ...src });
+        this.setSlotByRef(from, { ...dst });
+      }
     } else if (moveQty >= src.count) {
       // Swap full slots
       this.setSlotByRef(to, { ...src });
@@ -5236,19 +5292,124 @@ export class GameScene extends Phaser.Scene {
     if (!src) return;
     const stackable = ITEMS[src.itemId].category !== 'tool' && ITEMS[src.itemId].category !== 'equipment';
 
-    if (stackable) {
-      const existingIdx = destList.findIndex((s) => s && s.itemId === src.itemId);
-      if (existingIdx !== -1) {
-        this.moveItem(from, { container: destContainer, index: existingIdx }, qty);
-        return;
+    if (!stackable) {
+      const emptyIdx = destList.findIndex((s) => !s);
+      if (emptyIdx !== -1) {
+        this.moveItem(from, { container: destContainer, index: emptyIdx }, qty);
+      } else {
+        this.ui.showToast(`No room left in there!`);
+      }
+      return;
+    }
+
+    let rem = Math.min(qty, src.count);
+    let movedAny = false;
+
+    // 1. Top up existing partial stacks in destList up to MAX_ITEM_STACK
+    for (let i = 0; i < destList.length && rem > 0; i++) {
+      const dst = destList[i];
+      if (dst && dst.itemId === src.itemId && dst.count < MAX_ITEM_STACK) {
+        const take = Math.min(rem, MAX_ITEM_STACK - dst.count);
+        dst.count += take;
+        src.count -= take;
+        rem -= take;
+        movedAny = true;
       }
     }
-    const emptyIdx = destList.findIndex((s) => !s);
-    if (emptyIdx !== -1) {
-      this.moveItem(from, { container: destContainer, index: emptyIdx }, qty);
+
+    // 2. Place any remainder into empty slots in chunks of MAX_ITEM_STACK
+    for (let i = 0; i < destList.length && rem > 0; i++) {
+      if (!destList[i]) {
+        const take = Math.min(rem, MAX_ITEM_STACK);
+        destList[i] = { itemId: src.itemId, count: take };
+        src.count -= take;
+        rem -= take;
+        movedAny = true;
+      }
+    }
+
+    if (src.count <= 0) {
+      this.setSlotByRef(from, null);
+    }
+
+    if (movedAny) {
+      this.syncBackpackCapacity();
+      sound.play('ui', 1.05, 0.35);
+      this.cleanupEmptyGravestoneIfNeeded();
+      this.refreshOpenStorageUis();
+      this.saveGameNow();
+      this.syncHudAndHandle();
     } else {
       this.ui.showToast(`No room left in there!`);
     }
+  }
+
+  private sortSlotList(slots: Array<InventorySlot | null>): void {
+    const cap = slots.length;
+    const categoryOrder: Record<string, number> = {
+      tool: 0,
+      equipment: 1,
+      food: 2,
+      seed: 3,
+      resource: 4,
+      placeable: 5,
+    };
+
+    const nonStackables: InventorySlot[] = [];
+    const stackTotals = new Map<ItemId, number>();
+
+    for (const slot of slots) {
+      if (!slot || slot.count <= 0) continue;
+      const def = ITEMS[slot.itemId];
+      if (!def) continue;
+      const stackable = def.category !== 'tool' && def.category !== 'equipment';
+      if (stackable) {
+        stackTotals.set(slot.itemId, (stackTotals.get(slot.itemId) ?? 0) + slot.count);
+      } else {
+        nonStackables.push({ ...slot });
+      }
+    }
+
+    const result: InventorySlot[] = [...nonStackables];
+    for (const [itemId, total] of stackTotals.entries()) {
+      let rem = total;
+      while (rem > 0) {
+        const chunk = Math.min(rem, MAX_ITEM_STACK);
+        result.push({ itemId, count: chunk });
+        rem -= chunk;
+      }
+    }
+
+    result.sort((a, b) => {
+      const da = ITEMS[a.itemId];
+      const db = ITEMS[b.itemId];
+      const ca = categoryOrder[da.category] ?? 9;
+      const cb = categoryOrder[db.category] ?? 9;
+      if (ca !== cb) return ca - cb;
+      const nameCmp = da.name.localeCompare(db.name);
+      if (nameCmp !== 0) return nameCmp;
+      return b.count - a.count;
+    });
+
+    for (let i = 0; i < cap; i++) {
+      slots[i] = i < result.length ? result[i] : null;
+    }
+  }
+
+  private sortInventory(): void {
+    this.sortSlotList(this.inventory);
+    sound.play('ui', 1.15, 0.45);
+    this.refreshOpenStorageUis();
+    this.saveGameNow();
+    this.syncHudAndHandle();
+  }
+
+  private sortOpenChest(): void {
+    if (!this.openChest?.chestSlots) return;
+    this.sortSlotList(this.openChest.chestSlots);
+    sound.play('ui', 1.15, 0.45);
+    this.refreshOpenStorageUis();
+    this.saveGameNow();
   }
 
   private refreshOpenStorageUis(): void {
@@ -6009,6 +6170,43 @@ export class GameScene extends Phaser.Scene {
     this.syncHudAndHandle();
   }
 
+  private isNearChest(): boolean {
+    const { tx, ty } = this.getTargetTile();
+    const curTx = Math.floor(this.px / TILE_SIZE);
+    const curTy = Math.floor(this.py / TILE_SIZE);
+    for (const k of [this.tileKey(tx, ty), this.tileKey(curTx, curTy)]) {
+      const st = this.structures.get(k);
+      if (st && (st.kind === 'chest' || st.kind === 'bigger_chest' || st.kind === 'bigger_chest_part')) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private useWandRepairBox(): void {
+    if (this.swingCooldown > 0) return;
+    const wandSlot = this.findMagicWandSlot();
+    if (!wandSlot) {
+      this.ui.showToast("I don't have a wand to repair.");
+      return;
+    }
+    const maxDur = wandSlot.maxDurability ?? MAGIC_WAND_MAX_DURABILITY;
+    if ((wandSlot.durability ?? maxDur) >= maxDur) {
+      this.ui.showToast('My wand is already good as new!');
+      return;
+    }
+    this.consumeItem('wand_repair_box', 1);
+    wandSlot.durability = maxDur;
+    wandSlot.maxDurability = maxDur;
+    sound.play('craft', 1.15);
+    this.spawnParticles(this.px, this.py - 8, 0x6ce8ff, 12);
+    this.spawnFloatingText(this.px, this.py - 18, 'WAND REPAIRED!', '#7de8ff');
+    this.ui.showToast('All fixed! My wand feels good as new!', 2400);
+    this.swingCooldown = 0.25;
+    this.saveGameNow();
+    this.syncHudAndHandle();
+  }
+
   private canUseNearbyObject(): boolean {
     if (this.inBoat) return true;
     if (this.isNearHouseDoor()) return true;
@@ -6020,7 +6218,7 @@ export class GameScene extends Phaser.Scene {
     if (this.isNearCaveEntrance()) return true;
     if (this.getNearbyFenceGate()) return true;
     const held = this.hotbar[this.selectedIndex];
-    if (held?.itemId === 'wand_repair_box') return false;
+    if (held?.itemId === 'wand_repair_box') return true;
     if (held?.itemId === 'fade_coin') return true;
     if (this.isNearGlitterPond()) return true;
 
@@ -6101,7 +6299,15 @@ export class GameScene extends Phaser.Scene {
       this.toggleFenceGate(nearbyGate);
       return;
     }
+    if (this.isNearChest()) {
+      this.interactAction();
+      return;
+    }
     const held = this.hotbar[this.selectedIndex];
+    if (held?.itemId === 'wand_repair_box') {
+      this.useWandRepairBox();
+      return;
+    }
     if (held?.itemId === 'fade_coin') {
       this.tryTossFadeCoin();
       return;
@@ -6155,6 +6361,23 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     const item = ITEMS[slot.itemId];
+
+    const hasSpecialBuff = Boolean(
+      (item.maxHpBonus && this.maxHp < MAX_HP_CAP) ||
+        (item.regenDurationSec && item.regenDurationSec > 0) ||
+        (item.stormWarmth && item.stormWarmth > 0 && (this.coldChill > 0 || this.fallWinds)) ||
+        (item.coolingSec && item.coolingSec > 0 && this.heatwave && this.coolingSec <= 0),
+    );
+    const needsHunger = Boolean(item.hunger && this.hunger < 99.5);
+    const needsThirst = Boolean(item.thirst && this.thirst < 99.5);
+    const needsHp = Boolean(item.hp && this.hp < this.maxHp - 0.5);
+    if (!hasSpecialBuff && !needsHunger && !needsThirst && !needsHp) {
+      sound.play('ui', 0.9, 0.35);
+      this.showNpcDialogBubble(this.px, this.py - 18, "I'm already full! I'll save this for later.", 3.0, 'player');
+      this.swingCooldown = 0.25;
+      return;
+    }
+
     this.consumeItem(item.id, 1);
     if (item.hunger) this.hunger = Math.min(100, this.hunger + item.hunger);
     if (item.thirst) this.thirst = Math.min(100, this.thirst + item.thirst);
@@ -6229,26 +6452,8 @@ export class GameScene extends Phaser.Scene {
     }
 
     if (item.id === 'wand_repair_box') {
-      const wandSlot = this.findMagicWandSlot();
-      if (!wandSlot) {
-        this.ui.showToast('I don\'t have a wand to repair.');
-        return;
-      }
-      const maxDur = wandSlot.maxDurability ?? MAGIC_WAND_MAX_DURABILITY;
-      if ((wandSlot.durability ?? maxDur) >= maxDur) {
-        this.ui.showToast('My wand is already good as new!');
-        return;
-      }
-      this.consumeItem('wand_repair_box', 1);
-      wandSlot.durability = maxDur;
-      wandSlot.maxDurability = maxDur;
-      sound.play('craft', 1.15);
-      this.spawnParticles(this.px, this.py - 8, 0x6ce8ff, 12);
-      this.spawnFloatingText(this.px, this.py - 18, 'WAND REPAIRED!', '#7de8ff');
-      this.ui.showToast('All fixed! My wand feels good as new!', 2400);
-      this.swingCooldown = 0.25;
-      this.saveGameNow();
-      this.syncHudAndHandle();
+      this.ui.showToast('Press Use (F) to repair my Magic Wand!', 2200);
+      this.swingCooldown = 0.22;
       return;
     }
 
@@ -6273,11 +6478,13 @@ export class GameScene extends Phaser.Scene {
         this.swingCooldown = 0.22;
         return;
       }
-      let plot = this.farms.get(tKey);
-      if (!plot && this.ground[ty][tx] !== 'water' && !this.props.has(tKey) && !this.structures.has(tKey)) {
-        plot = this.createFarmPlot(tx, ty);
+      const plot = this.farms.get(tKey);
+      if (!plot) {
+        this.ui.showToast('Need to plow the dirt plot first!');
+        this.swingCooldown = 0.22;
+        return;
       }
-      if (plot && !plot.crop) {
+      if (!plot.crop) {
         this.consumeItem(item.id, 1);
         plot.crop = item.cropType;
         plot.stage = 0;
@@ -6290,8 +6497,10 @@ export class GameScene extends Phaser.Scene {
         this.spawnFloatingText(tx * TILE_SIZE + 8, ty * TILE_SIZE, 'Planted!', '#a5f58c');
         this.swingCooldown = 0.22;
         this.saveGameNow();
+        this.syncHudAndHandle();
       } else {
-        this.ui.showToast('Need to plow the dirt plot first!');
+        this.ui.showToast('Something is already planted here!');
+        this.swingCooldown = 0.22;
       }
       return;
     }
@@ -7050,21 +7259,14 @@ export class GameScene extends Phaser.Scene {
 
       const timberBonus = this.hasEmblem('timber_striker') ? 1 : 0;
       switch (prop.kind) {
-        case 'tree_oak': {
-          const woodAmt = (isCrit ? 3 : 2) + timberBonus;
-          this.addItem('wood', woodAmt);
-          this.advanceDailyQuest('chop_wood', woodAmt);
-          this.spawnFloatingText(wx, wy, `+${woodAmt} Wood`, '#f2cf8d');
-          this.spawnProp(prop.tx, prop.ty, 'stump_big', 0, 2, false);
-          break;
-        }
+        case 'tree_oak':
         case 'tree_pine':
         case 'tree_palm': {
           const woodAmt = (isCrit ? 3 : 2) + timberBonus;
           this.addItem('wood', woodAmt);
           this.advanceDailyQuest('chop_wood', woodAmt);
           this.spawnFloatingText(wx, wy, `+${woodAmt} Wood`, '#f2cf8d');
-          this.spawnProp(prop.tx, prop.ty, 'stump_small', 0, 2, false);
+          this.spawnProp(prop.tx, prop.ty, 'stump_big', 0, 2, true);
           break;
         }
         case 'stump_big':
@@ -7097,7 +7299,7 @@ export class GameScene extends Phaser.Scene {
           } else {
             this.addItem('shade_leaf', 1);
             this.addItem('fiber', 1);
-            if (Math.random() < 0.35) this.addItem('seed_strawberry', 1);
+            if (Math.random() < 0.1) this.addItem('seed_strawberry', 1);
             this.spawnFloatingText(wx, wy, '+1 Shade Leaf', '#7ee89c');
           }
           break;
@@ -8225,6 +8427,12 @@ export class GameScene extends Phaser.Scene {
   }
 
   private drinkWater(): void {
+    if (this.thirst >= 99.5 && !(this.heatwave && this.coolingSec <= 0)) {
+      sound.play('ui', 0.9, 0.35);
+      this.showNpcDialogBubble(this.px, this.py - 18, "I'm already full of water!", 3.0, 'player');
+      this.swingCooldown = 0.25;
+      return;
+    }
     this.thirst = Math.min(100, this.thirst + 45);
     this.coolingSec = Math.max(this.coolingSec, 6);
     sound.play('drink');
@@ -8423,7 +8631,9 @@ export class GameScene extends Phaser.Scene {
     if (!plot.crop) return;
     const crop = plot.crop;
     this.addItem(crop, 2);
-    this.addItem(`seed_${crop}` as ItemId, 1);
+    if (Math.random() < 0.1) {
+      this.addItem(`seed_${crop}` as ItemId, 1);
+    }
     this.score += 35;
     sound.play('harvest');
     this.spawnParticles(plot.tx * TILE_SIZE + 8, plot.ty * TILE_SIZE + 8, 0x9df078, 10);
@@ -9203,6 +9413,30 @@ export class GameScene extends Phaser.Scene {
       if (this.hunger <= 0 || this.thirst <= 0) {
         this.hp = Math.max(0, this.hp - dt * 2.6);
       }
+
+      if (this.hungerDialogCooldown > 0) this.hungerDialogCooldown = Math.max(0, this.hungerDialogCooldown - dt);
+      if (this.thirstDialogCooldown > 0) this.thirstDialogCooldown = Math.max(0, this.thirstDialogCooldown - dt);
+      if (!this.npcDialogActive && !this.isSleeping && !this.isModalOpen()) {
+        if (this.hunger <= 20 && this.hungerDialogCooldown <= 0) {
+          this.hungerDialogCooldown = 35;
+          this.showNpcDialogBubble(
+            this.px,
+            this.py - 18,
+            'My tummy is rumbling... I need some food!',
+            3.5,
+            'player',
+          );
+        } else if (this.thirst <= 20 && this.thirstDialogCooldown <= 0) {
+          this.thirstDialogCooldown = 35;
+          this.showNpcDialogBubble(
+            this.px,
+            this.py - 18,
+            'So thirsty... I should find water or Shade Leaf!',
+            3.5,
+            'player',
+          );
+        }
+      }
     }
 
     // Player Glow Halo:
@@ -9674,7 +9908,13 @@ export class GameScene extends Phaser.Scene {
   }
 
   private hasWaterToLeftOfTile(tx: number, ty: number): boolean {
-    return this.isWaterTile(this.ground[ty]?.[tx - 1]);
+    const leftTx = tx - 1;
+    if (!this.isWaterTile(this.ground[ty]?.[leftTx])) return false;
+    const leftStruct = this.structures.get(this.tileKey(leftTx, ty));
+    if (leftStruct && (leftStruct.kind === 'pier' || leftStruct.kind === 'plank')) {
+      return false;
+    }
+    return true;
   }
 
   private buildRobuRoute(
@@ -12303,8 +12543,10 @@ export class GameScene extends Phaser.Scene {
         this.devFlags.timeSpeed ||
         this.devFlags.alwaysDay);
 
-    // Dynamic Attack / Strike / Plow / Harvest / Water / Fish button strictly following target/fishing state
-    let primaryActionMode: 'attack' | 'plow' | 'harvest' | 'water' | 'fish' | 'strike' = 'attack';
+    // Dynamic Attack / Strike / Plow / Plant / Harvest / Water / Fish button strictly following target/fishing state
+    let primaryActionMode: 'attack' | 'plow' | 'plant' | 'harvest' | 'water' | 'fish' | 'strike' = 'attack';
+    const heldItem = this.hotbar[this.selectedIndex];
+    const holdingSeed = Boolean(heldItem && ITEMS[heldItem.itemId].category === 'seed');
     if (this.fishingState === 'biting') {
       primaryActionMode = 'strike';
     } else if (this.fishingState !== 'idle') {
@@ -12316,9 +12558,12 @@ export class GameScene extends Phaser.Scene {
         const plot = this.farms.get(tKey);
         if (plot && plot.crop && plot.stage >= 3 && !plot.withered) {
           primaryActionMode = 'harvest';
+        } else if (plot && !plot.crop && holdingSeed) {
+          primaryActionMode = 'plant';
         } else if (plot) {
           primaryActionMode = 'water';
         } else if (
+          !holdingSeed &&
           this.currentZone === 'main' &&
           isFarmableTile(autoTgt.tx, autoTgt.ty) &&
           this.ground[autoTgt.ty]?.[autoTgt.tx] !== 'water' &&
@@ -12346,9 +12591,11 @@ export class GameScene extends Phaser.Scene {
                 ? nearbyGate.open
                   ? 'close'
                   : 'open'
-                : this.canUseNearbyObject()
-                  ? 'use'
-                  : 'eat';
+                : this.isNearChest()
+                  ? 'open'
+                  : this.canUseNearbyObject()
+                    ? 'use'
+                    : 'eat';
     const wandSlot = this.findMagicWandSlot();
     const expNext = this.getExpForNextLevel(this.level);
 

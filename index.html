@@ -1052,15 +1052,46 @@
       animation: sleepZzzFloat 2.1s steps(7) infinite;
     }
 
-    .sleep-zzz.z1 { font-size: 11px; right: 24px; bottom: 38px; animation-delay: 0s; }
-    .sleep-zzz.z2 { font-size: 14px; right: 14px; bottom: 48px; animation-delay: 0.7s; }
-    .sleep-zzz.z3 { font-size: 18px; right: 4px;  bottom: 58px; animation-delay: 1.4s; }
+    .sleep-zzz.z1 { font-size: 11px; left: 22px; bottom: 42px; animation-delay: 0s; }
+    .sleep-zzz.z2 { font-size: 14px; left: 12px; bottom: 52px; animation-delay: 0.7s; }
+    .sleep-zzz.z3 { font-size: 18px; left: 2px;  bottom: 62px; animation-delay: 1.4s; }
 
     @keyframes sleepZzzFloat {
       0%   { opacity: 0; transform: translate(0px, 4px); }
-      20%  { opacity: 1; transform: translate(3px, -2px); }
-      75%  { opacity: 1; transform: translate(8px, -16px); }
-      100% { opacity: 0; transform: translate(12px, -24px); }
+      20%  { opacity: 1; transform: translate(-3px, -2px); }
+      75%  { opacity: 1; transform: translate(-8px, -16px); }
+      100% { opacity: 0; transform: translate(-12px, -24px); }
+    }
+
+    .book-header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .inv-sort-btn {
+      font-family: 'Silkscreen', monospace;
+      font-size: 8px;
+      font-weight: 700;
+      color: #fff6e0;
+      background: #9e5f2b;
+      border: 2px solid #4a2610;
+      box-shadow: inset 0 1px 0 #d99b56, inset 0 -1px 0 #663814;
+      padding: 2px 6px;
+      min-height: 20px;
+      line-height: 1;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      image-rendering: pixelated;
+    }
+
+    .inv-sort-btn:hover {
+      filter: brightness(1.12);
+    }
+
+    .inv-sort-btn:active {
+      transform: translateY(1px);
     }
 
     /* Pixelated Virtual Analog Stick (Bottom-Left, comfortably inward for thumb reach) */
@@ -4495,7 +4526,7 @@
         <div class="day-title" style="font-size:11px;">THE ENGINE &amp; PROGRAMMER</div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;">
           <span style="font-size:12px;color:#4a2610;font-weight:700;min-width:0;">Pillowfort</span>
-          <button id="btn-credit-pillowfort" class="px-btn" type="button" style="min-height:32px;min-width:106px;padding:5px 10px;font-size:10px;flex-shrink:0;white-space:nowrap;">OPEN LINK</button>
+          <a id="btn-credit-pillowfort" class="px-btn" href="https://labs.google.com/pillowfort/" target="_blank" rel="noopener noreferrer" style="min-height:32px;min-width:106px;padding:5px 10px;font-size:10px;flex-shrink:0;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">OPEN LINK</a>
         </div>
       </div>
     </div>
@@ -4556,7 +4587,10 @@
         <div class="book-page-col">
           <div class="book-page-header">
             <span class="book-page-title">INVENTORY</span>
-            <span id="inv-cap-badge" class="book-page-meta">24 SLOTS</span>
+            <div class="book-header-actions">
+              <button id="btn-sort-inv" class="inv-sort-btn" type="button" title="Auto-sort Inventory">SORT</button>
+              <span id="inv-cap-badge" class="book-page-meta">24 SLOTS</span>
+            </div>
           </div>
           <div class="book-riveted-panel">
             <div id="inv-grid" class="inv-grid"></div>
@@ -4653,7 +4687,10 @@
         <div class="book-page-col">
           <div class="book-page-header">
             <span class="book-page-title">INVENTORY</span>
-            <span id="chest-inv-cap" class="book-page-meta">24 SLOTS</span>
+            <div class="book-header-actions">
+              <button id="btn-sort-chest-inv" class="inv-sort-btn" type="button" title="Auto-sort Inventory">SORT</button>
+              <span id="chest-inv-cap" class="book-page-meta">24 SLOTS</span>
+            </div>
           </div>
           <div class="book-riveted-panel">
             <div id="chest-inv-grid" class="inv-grid"></div>
@@ -4669,7 +4706,10 @@
         <div class="book-page-col">
           <div class="book-page-header">
             <span id="chest-title" class="book-page-title">CHEST</span>
-            <span id="chest-cap-badge" class="book-page-meta">18 SLOTS</span>
+            <div class="book-header-actions">
+              <button id="btn-sort-chest" class="inv-sort-btn" type="button" title="Auto-sort Chest">SORT</button>
+              <span id="chest-cap-badge" class="book-page-meta">18 SLOTS</span>
+            </div>
           </div>
           <div class="book-riveted-panel">
             <div id="chest-grid" class="chest-grid-panel"></div>
